@@ -58,6 +58,19 @@ await page.selectOption("#live-in", "BSB");
 await page.waitForFunction(() => document.getElementById("live-title").textContent.includes("(BSB)"));
 check((await live())?.translation === "BSB", "'Show in' switches the live slide to BSB");
 
+// songs: search, preview, live, jump with the section buttons
+await page.keyboard.press("/");
+await page.keyboard.type("amazing grace");
+await page.waitForFunction(() => document.querySelector("#results .result b")?.textContent.startsWith("♪ Amazing Grace"));
+check(true, "song search offers Amazing Grace first");
+await page.keyboard.press("Enter");
+await page.waitForFunction(() => document.getElementById("preview-title").textContent.includes("Amazing Grace"));
+await page.keyboard.press("Enter");
+await page.waitForFunction(() => document.querySelectorAll("#song-parts button").length === 5);
+await page.click('#song-parts button[data-p="2"]');
+await page.waitForFunction(async () => (await (await fetch("/api/state")).json()).page === 2);
+check((await api("/api/state")).live?.kind === "song", "song live; 'Verse 3' button jumps to page 3");
+
 // the log has every change
 const log = await api("/api/log");
 check(log.filter((e) => e.action === "show").length >= 3 && log.some((e) => e.action === "clear"), `service log has ${log.length} entries`);

@@ -1,0 +1,32 @@
+{
+  "id": "doxology-praise-god-from-whom-all-blessings-flow",
+  "title": "Doxology (Praise God, from Whom All Blessings Flow)",
+  "sections": [
+    {
+      "id": "v1",
+      "type": "verse",
+      "label": "Verse 1",
+      "lines": [
+        "Praise God, from whom all blessings flow;",
+        "Praise Him, all creatures here below;",
+        "Praise Him above, ye heavenly host;",
+        "Praise Father, Son, and Holy Ghost. Amen."
+      ]
+    }
+  ],
+  "order": [],
+  "alternate_titles": [],
+  "authors": [
+    "Thomas Ken"
+  ],
+  "year": 1674,
+  "copyright": "",
+  "ccli_number": null,
+  "license": {
+    "type": "public-domain",
+    "holder": "",
+    "notes": ""
+  },
+  "source": "public-domain text; check against your hymnal",
+  "language": "en"
+}

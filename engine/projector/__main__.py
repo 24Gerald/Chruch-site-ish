@@ -45,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     lv.add_argument("--port", type=int, default=8765)
     lv.add_argument("--token", default="")
     lv.add_argument("--stay", action="store_true", help="with --file: keep the console open after the recording ends")
+    lv.add_argument("--ccli-licence", default="", help="the church's CCLI licence number (shown on CCLI song slides)")
     dc = sub.add_parser("doctor", help="check this PC before a service")
     dc.add_argument("--mic", help="also test this input for 10 s (index or part of the name)")
     dc.add_argument("--channel", type=int)
@@ -54,10 +55,12 @@ def main(argv: list[str] | None = None) -> int:
     dc.add_argument("--quick", action="store_true", help="skip the speed test")
     rp = sub.add_parser("report", help="after-service report from the service log")
     rp.add_argument("logs", nargs="*")
+    rp.add_argument("--ccli-csv", help="also write song usage (title, CCLI number, times shown) to this CSV, for CCLI reporting")
     sv = sub.add_parser("serve", help="console + display without listening (run slides by hand)")
     sv.add_argument("--host", default="127.0.0.1")
     sv.add_argument("--port", type=int, default=8765)
     sv.add_argument("--token", default="")
+    sv.add_argument("--ccli-licence", default="", help="the church's CCLI licence number (shown on CCLI song slides)")
     args = ap.parse_args(argv)
     if args.cmd == "doctor":
         from projector.doctor import run
@@ -66,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "report":
         from projector.report import run
 
-        return run(args.logs)
+        return run(args.logs, args.ccli_csv)
     if args.cmd == "live" and args.record and not args.consent.strip():
         ap.error("--record needs --consent: say who agreed to being recorded (recordings are only used to test the engine)")
     return asyncio.run(_live(args))
@@ -88,6 +91,7 @@ async def _live(args) -> int:
         console.settings.translation = args.translation.upper()
     if getattr(args, "no_auto", False):
         console.settings.auto = False
+    console.settings.ccli_licence = getattr(args, "ccli_licence", "") or ""
     app = make_app(hub=hub, bible=bible, token=args.token, console=console)
     runner = web.AppRunner(app)
     await runner.setup()

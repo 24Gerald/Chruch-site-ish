@@ -44,11 +44,37 @@
 
   // ------------------------------------------------------------ fitting
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const isSong = () => slide && slide.kind === "song";
   function html(items) {
+    if (isSong()) return items.map((it) => esc(it.text).replace(/\n/g, "<br>")).join("<br>");
     return items.map((it) => {
       const vn = theme.verse_numbers && it.n != null && !it.cont ? `<span class="vn">${it.n}</span>` : "";
       return vn + esc(it.text);
     }).join(" ");
+  }
+  function paginateSong(items) {
+    // Songs: every slide (section) is its own page. A slide too tall even at the smallest
+    // size is split between lines.
+    const min = theme.min_font_vh, max = theme.max_font_vh;
+    const out = [];
+    for (const it of items) {
+      if (fits([it], min)) { out.push([it]); continue; }
+      const lines = it.text.split("\n");
+      let cur = [];
+      for (const ln of lines) {
+        if (cur.length && !fits([{ ...it, text: cur.concat(ln).join("\n") }], min)) { out.push([{ ...it, text: cur.join("\n") }]); cur = [ln]; }
+        else cur.push(ln);
+      }
+      if (cur.length) out.push([{ ...it, text: cur.join("\n") }]);
+    }
+    let size = max;
+    for (const p of out) {
+      if (fits(p, size)) continue;
+      let lo = min, hi = size;
+      for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; if (fits(p, mid)) lo = mid; else hi = mid; }
+      size = Math.min(size, lo);
+    }
+    return { pages: out.length ? out : [[]], size };
   }
   function textBox() {
     // The text area inside a layer: layer height minus the reference line.
@@ -78,6 +104,7 @@
     return out.map((p, i) => ({ ...p, cont: i > 0 }));
   }
   function paginate(items) {
+    if (isSong()) return paginateSong(items);
     const pref = theme.font_size_vh, min = theme.min_font_vh, max = theme.max_font_vh;
     const out = [];
     let cur = [];
@@ -102,6 +129,10 @@
 
   // ------------------------------------------------------------ drawing
   function refLine(s, i, n) {
+    if (s.kind === "song") {
+      const label = pages[i] && pages[i][0] && pages[i][0].n ? ` <span class="pg">${esc(pages[i][0].n)}</span>` : "";
+      return `<div class="ref">${esc(s.title)}${label}</div>` + (s.attribution ? `<div class="attr">${esc(s.attribution)}</div>` : "");
+    }
     const tr = s.translation ? ` <span class="tr">(${esc(s.translation)})</span>` : "";
     const pg = n > 1 ? `<span class="pg">${i + 1}/${n}</span>` : "";
     return `<div class="ref">${esc(s.title)}${tr}${pg}</div>` + (s.attribution ? `<div class="attr">${esc(s.attribution)}</div>` : "");

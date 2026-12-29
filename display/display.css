@@ -23,6 +23,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
   text-shadow: var(--shadow); overflow: hidden; overflow-wrap: break-word; }
 .text { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
 .upper .text, .upper #measure { text-transform: uppercase; }
+.song .text { white-space: normal; }
 .vn { font-size: 0.55em; vertical-align: 0.6em; margin-right: 0.15em; opacity: 0.75; font-weight: 600; }
 .ref { flex: 0 0 auto; font-size: var(--ref-size); color: var(--ref-color); text-align: var(--align);
   margin-top: 0.6em; text-shadow: var(--shadow); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

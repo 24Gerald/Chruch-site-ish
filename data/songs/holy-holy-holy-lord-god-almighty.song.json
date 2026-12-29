@@ -1,0 +1,65 @@
+{
+  "id": "holy-holy-holy-lord-god-almighty",
+  "title": "Holy, Holy, Holy! Lord God Almighty",
+  "sections": [
+    {
+      "id": "v1",
+      "type": "verse",
+      "label": "Verse 1",
+      "lines": [
+        "Holy, holy, holy! Lord God Almighty!",
+        "Early in the morning our song shall rise to Thee;",
+        "Holy, holy, holy! merciful and mighty,",
+        "God in three Persons, blessed Trinity!"
+      ]
+    },
+    {
+      "id": "v2",
+      "type": "verse",
+      "label": "Verse 2",
+      "lines": [
+        "Holy, holy, holy! All the saints adore Thee,",
+        "Casting down their golden crowns around the glassy sea;",
+        "Cherubim and seraphim falling down before Thee,",
+        "Which wert, and art, and evermore shalt be."
+      ]
+    },
+    {
+      "id": "v3",
+      "type": "verse",
+      "label": "Verse 3",
+      "lines": [
+        "Holy, holy, holy! though the darkness hide Thee,",
+        "Though the eye of sinful man Thy glory may not see,",
+        "Only Thou art holy; there is none beside Thee,",
+        "Perfect in power, in love, and purity."
+      ]
+    },
+    {
+      "id": "v4",
+      "type": "verse",
+      "label": "Verse 4",
+      "lines": [
+        "Holy, holy, holy! Lord God Almighty!",
+        "All Thy works shall praise Thy name, in earth, and sky, and sea;",
+        "Holy, holy, holy! merciful and mighty!",
+        "God in three Persons, blessed Trinity!"
+      ]
+    }
+  ],
+  "order": [],
+  "alternate_titles": [],
+  "authors": [
+    "Reginald Heber"
+  ],
+  "year": 1826,
+  "copyright": "",
+  "ccli_number": null,
+  "license": {
+    "type": "public-domain",
+    "holder": "",
+    "notes": ""
+  },
+  "source": "public-domain text; check against your hymnal",
+  "language": "en"
+}

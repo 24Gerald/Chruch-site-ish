@@ -1,0 +1,85 @@
+{
+  "id": "nothing-but-the-blood",
+  "title": "Nothing but the Blood",
+  "sections": [
+    {
+      "id": "v1",
+      "type": "verse",
+      "label": "Verse 1",
+      "lines": [
+        "What can wash away my sin?",
+        "Nothing but the blood of Jesus;",
+        "What can make me whole again?",
+        "Nothing but the blood of Jesus."
+      ]
+    },
+    {
+      "id": "c",
+      "type": "chorus",
+      "label": "Chorus",
+      "lines": [
+        "Oh! precious is the flow",
+        "That makes me white as snow;",
+        "No other fount I know,",
+        "Nothing but the blood of Jesus."
+      ]
+    },
+    {
+      "id": "v2",
+      "type": "verse",
+      "label": "Verse 2",
+      "lines": [
+        "For my pardon, this I see,",
+        "Nothing but the blood of Jesus;",
+        "For my cleansing this my plea,",
+        "Nothing but the blood of Jesus."
+      ]
+    },
+    {
+      "id": "v3",
+      "type": "verse",
+      "label": "Verse 3",
+      "lines": [
+        "Nothing can for sin atone,",
+        "Nothing but the blood of Jesus;",
+        "Naught of good that I have done,",
+        "Nothing but the blood of Jesus."
+      ]
+    },
+    {
+      "id": "v4",
+      "type": "verse",
+      "label": "Verse 4",
+      "lines": [
+        "This is all my hope and peace,",
+        "Nothing but the blood of Jesus;",
+        "This is all my righteousness,",
+        "Nothing but the blood of Jesus."
+      ]
+    }
+  ],
+  "order": [
+    "v1",
+    "c",
+    "v2",
+    "c",
+    "v3",
+    "c",
+    "v4",
+    "c"
+  ],
+  "alternate_titles": [],
+  "authors": [
+    "Robert Lowry"
+  ],
+  "year": 1876,
+  "copyright": "",
+  "ccli_number": null,
+  "license": {
+    "type": "public-domain",
+    "holder": "",
+    "notes": ""
+  },
+  "source": "public-domain text; check against your hymnal",
+  "language": "en"
+}

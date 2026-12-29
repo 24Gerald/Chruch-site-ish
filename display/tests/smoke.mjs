@@ -83,11 +83,33 @@ await small.waitForFunction(() => window.__display.state.slide.ref === "EST.8.9"
 s = await state(small);
 check(s.pages >= 2 && !(await overflowing(small)), `Esther 8:9 (longest verse) split into ${s.pages} pages on a 450x800 portrait screen`);
 
+// 5b. a song: one page per section, line breaks kept, every page fits (needs the console API: python -m projector serve)
+const songRes = await fetch(base + "/api/command", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cmd: "show_song", id: "amazing-grace" }) });
+if (songRes.ok) {
+  await full.waitForFunction(() => window.__display.state.slide && window.__display.state.slide.kind === "song");
+  s = await state(full);
+  let songFits = true;
+  for (let i = 0; i < s.pages; i++) {
+    await post("/api/page", { page: i });
+    await full.waitForFunction((i) => window.__display.state.page === i, i);
+    await full.waitForTimeout(50);
+    if (await overflowing(full)) songFits = false;
+  }
+  const brs = await full.evaluate(() => document.querySelectorAll(".layer.on .text br").length);
+  check(s.pages === 5 && songFits && brs >= 3, `Amazing Grace: ${s.pages} pages (one per verse), line breaks kept, every page fits`);
+  await post("/api/page", { page: 0 });
+  await full.waitForTimeout(400);
+  await shot(full, "5-fullscreen-song-amazing-grace");
+} else {
+  console.log("skip song check (no console API on this server)");
+}
+
 // 6. reload: comes back showing the same thing
+const before = (await state(full)).slide.ref;
 await full.reload();
 await full.waitForFunction(() => window.__display && window.__display.state.slide);
 s = await state(full);
-check(s.slide.ref === "EST.8.9", "after a reload the display shows what is live");
+check(s.slide.ref === before, `after a reload the display shows what is live (${before})`);
 
 // 7. blackout and clear
 await post("/api/blackout", { on: true });

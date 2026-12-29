@@ -1,0 +1,83 @@
+{
+  "id": "it-is-well-with-my-soul",
+  "title": "It Is Well with My Soul",
+  "sections": [
+    {
+      "id": "v1",
+      "type": "verse",
+      "label": "Verse 1",
+      "lines": [
+        "When peace like a river attendeth my way,",
+        "When sorrows like sea billows roll;",
+        "Whatever my lot, Thou hast taught me to say,",
+        "It is well, it is well with my soul."
+      ]
+    },
+    {
+      "id": "c",
+      "type": "chorus",
+      "label": "Chorus",
+      "lines": [
+        "It is well with my soul,",
+        "It is well, it is well with my soul."
+      ]
+    },
+    {
+      "id": "v2",
+      "type": "verse",
+      "label": "Verse 2",
+      "lines": [
+        "Though Satan should buffet, though trials should come,",
+        "Let this blest assurance control,",
+        "That Christ has regarded my helpless estate,",
+        "And hath shed His own blood for my soul."
+      ]
+    },
+    {
+      "id": "v3",
+      "type": "verse",
+      "label": "Verse 3",
+      "lines": [
+        "My sin, oh, the bliss of this glorious thought!",
+        "My sin, not in part but the whole,",
+        "Is nailed to the cross, and I bear it no more,",
+        "Praise the Lord, praise the Lord, O my soul!"
+      ]
+    },
+    {
+      "id": "v4",
+      "type": "verse",
+      "label": "Verse 4",
+      "lines": [
+        "And Lord, haste the day when my faith shall be sight,",
+        "The clouds be rolled back as a scroll;",
+        "The trump shall resound, and the Lord shall descend,",
+        "Even so, it is well with my soul."
+      ]
+    }
+  ],
+  "order": [
+    "v1",
+    "c",
+    "v2",
+    "c",
+    "v3",
+    "c",
+    "v4",
+    "c"
+  ],
+  "alternate_titles": [],
+  "authors": [
+    "Horatio G. Spafford"
+  ],
+  "year": 1873,
+  "copyright": "",
+  "ccli_number": null,
+  "license": {
+    "type": "public-domain",
+    "holder": "",
+    "notes": ""
+  },
+  "source": "public-domain text; check against your hymnal",
+  "language": "en"
+}

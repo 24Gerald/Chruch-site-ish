@@ -36,7 +36,8 @@ from pathlib import Path
 from projector.bible.store import BibleStore
 from projector.console.search import Searcher
 from projector.display.hub import DisplayHub
-from projector.display.slides import Slide, passage_slide, ref_title, text_slide
+from projector.display.slides import Slide, passage_slide, ref_title, song_slide, text_slide
+from projector.songs.library import SongLibrary
 from projector.events import DetectedEvent
 
 LOG_DIR = Path(__file__).resolve().parents[3] / "data" / "logs"
@@ -61,6 +62,8 @@ class Settings:
     auto: bool = True  # confident picks go on screen by themselves
     detection: bool = True  # listen for references at all (turn off during worship)
     translation: str = ""  # default translation; "" = the store's default
+    ccli_licence: str = ""  # the church's CCLI licence number, shown on CCLI song slides
+    song_lines: int = 4  # lines per song slide
 
 
 class CommandError(ValueError):
@@ -68,9 +71,10 @@ class CommandError(ValueError):
 
 
 class ConsoleHub:
-    def __init__(self, display: DisplayHub, bible: BibleStore, log_dir: Path | None = LOG_DIR, queue_size: int = 30) -> None:
+    def __init__(self, display: DisplayHub, bible: BibleStore, log_dir: Path | None = LOG_DIR, queue_size: int = 30, songs: SongLibrary | None = None) -> None:
         self.display = display
         self.bible = bible
+        self.songs = songs if songs is not None else SongLibrary.load()
         self.searcher = Searcher(bible)
         self.settings = Settings(translation=bible.default if bible.translations else "")
         self.queue: deque[QueueItem] = deque(maxlen=queue_size)
@@ -129,7 +133,7 @@ class ConsoleHub:
             self._spawn(self.send_all({"type": "themes", "layout_themes": self.display.layout_themes}))
         if kind == "show":
             s = msg["slide"]
-            self._log_now("show", ref=s.get("ref"), title=s.get("title"), translation=s.get("translation"), source=s.get("source") or "operator", confidence=s.get("confidence"), qid=s.get("qid"))
+            self._log_now("show", ref=s.get("ref"), title=s.get("title"), translation=s.get("translation"), source=s.get("source") or "operator", confidence=s.get("confidence"), qid=s.get("qid"), kind=s.get("kind") if s.get("kind") != "verse" else None, ccli=s.get("ccli"))
         elif kind == "clear":
             self._log_now("clear")
         elif kind == "blackout":
@@ -318,6 +322,8 @@ async def _settings(h: ConsoleHub, m: dict):
         h.settings.auto = bool(m["auto"])
     if "detection" in m:
         h.settings.detection = bool(m["detection"])
+    if "ccli_licence" in m:
+        h.settings.ccli_licence = str(m["ccli_licence"]).strip()
     if m.get("translation"):
         code = str(m["translation"]).upper()
         if not h.bible.has(code):
@@ -338,7 +344,33 @@ async def _live_in(h: ConsoleHub, m: dict):
 
 
 async def _search(h: ConsoleHub, m: dict):
-    return await asyncio.get_running_loop().run_in_executor(None, h.searcher.search, m.get("q", ""), m.get("translation") or h.settings.translation or None)
+    q = m.get("q", "")
+    res = await asyncio.get_running_loop().run_in_executor(None, h.searcher.search, q, m.get("translation") or h.settings.translation or None)
+    res["songs"] = h.songs.search(q, limit=8)
+    return res
+
+
+def _song(h: ConsoleHub, m: dict) -> Slide:
+    try:
+        song = h.songs.get(m["id"])
+    except KeyError as exc:
+        raise CommandError(str(exc)) from None
+    slide = song_slide(song, h.settings.ccli_licence, h.settings.song_lines)
+    slide.source = "operator"
+    return slide
+
+
+async def _show_song(h: ConsoleHub, m: dict):
+    slide = await h.display.show(_song(h, m))
+    if m.get("page"):
+        await h.display.set_page(int(m["page"]))
+    return {"slide": slide.to_dict()}
+
+
+async def _preview_song(h: ConsoleHub, m: dict):
+    slide = _song(h, m)
+    await h.display.set_preview(slide)
+    return {"slide": slide.to_dict()}
 
 
 async def _theme(h: ConsoleHub, m: dict):
@@ -364,5 +396,7 @@ COMMANDS = {
     "settings": _settings,
     "live_in": _live_in,
     "search": _search,
+    "show_song": _show_song,
+    "preview_song": _preview_song,
     "theme": _theme,
 }

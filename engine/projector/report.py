@@ -59,7 +59,14 @@ def analyse(entries: list[dict]) -> dict:
     offered: list[tuple[datetime, str]] = [(e["_t"], e.get("ref", "")) for e in entries if e["action"] in ("queued",) or (e["action"] == "show" and e.get("source") == "auto")]
     manual = [e for e in entries if e["action"] == "show" and e.get("source") == "operator" and e.get("ref")]
     missed = [e for e in manual if not any(r == e["ref"] and 0 <= (e["_t"] - t).total_seconds() <= MISS_WINDOW_S for t, r in offered)]
+    usage: dict[str, dict] = {}
+    for e in entries:
+        if e["action"] == "show" and e.get("kind") == "song" and e.get("ref"):
+            u = usage.setdefault(e["ref"], {"title": e.get("title", ""), "ccli": e.get("ccli") or "", "shown": 0, "dates": set()})
+            u["shown"] += 1
+            u["dates"].add(e["time"][:10])
     return {
+        "songs": usage,
         "auto": len(autos),
         "auto_corrected": corrected,
         "queued": len(queued),
@@ -107,11 +114,25 @@ def format_report(r: dict) -> str:
         lines += ["", "Auto picks the operator corrected:"] + [f"  {e['time'][11:]}  {e.get('title', e.get('ref'))}  ({e.get('confidence', '?')})" for e in r["auto_corrected"]]
     if r["missed"]:
         lines += ["", "Verses the engine missed (put up by hand):"] + [f"  {e['time'][11:]}  {e.get('title', e.get('ref'))}" for e in r["missed"]]
+    if r["songs"]:
+        lines += ["", "Songs used (for CCLI reporting, count each song once per service):"]
+        for u in sorted(r["songs"].values(), key=lambda u: u["title"].lower()):
+            lines.append(f"  {u['title']:<40} CCLI {u['ccli'] or '-':<10} services {len(u['dates'])}")
     lines += ["", recommendation(r)]
     return "\n".join(lines)
 
 
-def run(paths: list[str]) -> int:
+def write_ccli_csv(r: dict, path: Path) -> None:
+    import csv
+
+    with path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["title", "ccli_song_number", "services", "dates"])
+        for u in sorted(r["songs"].values(), key=lambda u: u["title"].lower()):
+            w.writerow([u["title"], u["ccli"], len(u["dates"]), " ".join(sorted(u["dates"]))])
+
+
+def run(paths: list[str], ccli_csv: str | None = None) -> int:
     from projector.console.hub import LOG_DIR
 
     files = [Path(p) for p in paths] or sorted(LOG_DIR.glob("service-*.jsonl"))[-1:]
@@ -119,5 +140,9 @@ def run(paths: list[str]) -> int:
         print(f"no service logs in {LOG_DIR}")
         return 1
     print(f"logs: {', '.join(str(f) for f in files)}\n")
-    print(format_report(analyse(load(files))))
+    r = analyse(load(files))
+    print(format_report(r))
+    if ccli_csv:
+        write_ccli_csv(r, Path(ccli_csv))
+        print(f"\nsong usage written to {ccli_csv}")
     return 0

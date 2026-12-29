@@ -1,0 +1,76 @@
+{
+  "id": "amazing-grace",
+  "title": "Amazing Grace",
+  "sections": [
+    {
+      "id": "v1",
+      "type": "verse",
+      "label": "Verse 1",
+      "lines": [
+        "Amazing grace! how sweet the sound",
+        "That saved a wretch like me!",
+        "I once was lost, but now am found;",
+        "Was blind, but now I see."
+      ]
+    },
+    {
+      "id": "v2",
+      "type": "verse",
+      "label": "Verse 2",
+      "lines": [
+        "'Twas grace that taught my heart to fear,",
+        "And grace my fears relieved;",
+        "How precious did that grace appear",
+        "The hour I first believed!"
+      ]
+    },
+    {
+      "id": "v3",
+      "type": "verse",
+      "label": "Verse 3",
+      "lines": [
+        "Through many dangers, toils and snares,",
+        "I have already come;",
+        "'Tis grace hath brought me safe thus far,",
+        "And grace will lead me home."
+      ]
+    },
+    {
+      "id": "v4",
+      "type": "verse",
+      "label": "Verse 4",
+      "lines": [
+        "The Lord has promised good to me,",
+        "His word my hope secures;",
+        "He will my shield and portion be",
+        "As long as life endures."
+      ]
+    },
+    {
+      "id": "v5",
+      "type": "verse",
+      "label": "Verse 5",
+      "lines": [
+        "When we've been there ten thousand years,",
+        "Bright shining as the sun,",
+        "We've no less days to sing God's praise",
+        "Than when we'd first begun."
+      ]
+    }
+  ],
+  "order": [],
+  "alternate_titles": [],
+  "authors": [
+    "John Newton"
+  ],
+  "year": 1779,
+  "copyright": "",
+  "ccli_number": null,
+  "license": {
+    "type": "public-domain",
+    "holder": "",
+    "notes": ""
+  },
+  "source": "public-domain text (verse 5 traditional, 1829); check against your hymnal",
+  "language": "en"
+}

@@ -22,6 +22,9 @@ set AUTO=no
 rem Default Bible translation: KJV, BSB, MSB, WEB or ASV
 set TRANSLATION=KJV
 
+rem The church's CCLI licence number (shown on CCLI song slides). Leave empty if none.
+set CCLI=
+
 rem Port for the console and screens (change only if 8765 is in use)
 set PORT=8765
 
@@ -32,3 +35,4 @@ set ARGS=--model %MODEL% --translation %TRANSLATION% --port %PORT%
 if not "%DEVICE%"=="" set ARGS=%ARGS% --device "%DEVICE%" --host-api %HOSTAPI%
 if not "%CHANNEL%"=="" set ARGS=%ARGS% --channel %CHANNEL%
 if /i "%AUTO%"=="no" set ARGS=%ARGS% --no-auto
+if not "%CCLI%"=="" set ARGS=%ARGS% --ccli-licence %CCLI%

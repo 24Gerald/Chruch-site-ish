@@ -1,0 +1,72 @@
+{
+  "id": "blessed-assurance",
+  "title": "Blessed Assurance",
+  "sections": [
+    {
+      "id": "v1",
+      "type": "verse",
+      "label": "Verse 1",
+      "lines": [
+        "Blessed assurance, Jesus is mine!",
+        "O what a foretaste of glory divine!",
+        "Heir of salvation, purchase of God,",
+        "Born of His Spirit, washed in His blood."
+      ]
+    },
+    {
+      "id": "c",
+      "type": "chorus",
+      "label": "Chorus",
+      "lines": [
+        "This is my story, this is my song,",
+        "Praising my Savior all the day long;",
+        "This is my story, this is my song,",
+        "Praising my Savior all the day long."
+      ]
+    },
+    {
+      "id": "v2",
+      "type": "verse",
+      "label": "Verse 2",
+      "lines": [
+        "Perfect submission, perfect delight,",
+        "Visions of rapture now burst on my sight;",
+        "Angels descending bring from above",
+        "Echoes of mercy, whispers of love."
+      ]
+    },
+    {
+      "id": "v3",
+      "type": "verse",
+      "label": "Verse 3",
+      "lines": [
+        "Perfect submission, all is at rest;",
+        "I in my Savior am happy and blest,",
+        "Watching and waiting, looking above,",
+        "Filled with His goodness, lost in His love."
+      ]
+    }
+  ],
+  "order": [
+    "v1",
+    "c",
+    "v2",
+    "c",
+    "v3",
+    "c"
+  ],
+  "alternate_titles": [],
+  "authors": [
+    "Fanny Crosby"
+  ],
+  "year": 1873,
+  "copyright": "",
+  "ccli_number": null,
+  "license": {
+    "type": "public-domain",
+    "holder": "",
+    "notes": ""
+  },
+  "source": "public-domain text; check against your hymnal",
+  "language": "en"
+}

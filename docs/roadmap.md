@@ -25,7 +25,10 @@
   - [ ] Mixer feed into the PC; check `python -m projector.asr devices` and the level meter
   - [ ] First services with auto-projection off; operator uses the queue
   - [ ] Record (with consent) and label clips; tune thresholds from the service logs
-- [ ] **6 Song library**: schema, importers (OpenLP, EasyWorship, ProPresenter, plain text), CCLI SongSelect, license tracking
+- [x] **6 Song library**: schema, importers (OpenLP, EasyWorship, ProPresenter, plain text), CCLI SongSelect, license tracking
+  - see docs/songs.md; 12 public-domain hymns; songs in the console and on screen; CCLI usage report
+  - [ ] Try the EasyWorship and ProPresenter 6 importers on the church's real files
+  - [ ] Apply for CCLI SongSelect API access (partner programme)
 - [ ] **7 Song recognition + line following**
 - **Milestone B**
 - [ ] **8 Scripture suggestions**

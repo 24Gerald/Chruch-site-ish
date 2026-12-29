@@ -141,8 +141,15 @@
     $("blackout").firstChild.textContent = m.blackout ? "Blackout ON " : "Blackout ";
     $("live-note").textContent = s && s.note ? s.note : "";
     $("live-in").value = "";
+    // Songs: one button per slide, to jump around (back to the chorus, skip a verse).
+    const parts = $("song-parts");
+    if (s && s.kind === "song") {
+      parts.innerHTML = s.verses.map((v, i) => `<button data-p="${i}" class="${i === (m.page || 0) ? "cur" : ""}">${esc(v.n || i + 1)}</button>`).join("");
+      parts.style.display = "";
+    } else { parts.innerHTML = ""; parts.style.display = "none"; }
   }
   $("go-live").onclick = () => cmd("go_live");
+  $("song-parts").addEventListener("click", (e) => { const b = e.target.closest("button[data-p]"); if (b) cmd("page", { page: +b.dataset.p }); });
   $("prev").onclick = () => cmd("page", { page: "prev" });
   $("next").onclick = () => cmd("page", { page: "next" });
   $("clear").onclick = () => cmd("clear");
@@ -165,7 +172,10 @@
     searchTimer = setTimeout(async () => {
       const r = await cmd("search", { q });
       if (!r || $("search").value.trim() !== q) return;
-      state.results = r.refs.length ? r.refs : r.verses;
+      const verses = (r.refs.length ? r.refs : r.verses).map((x) => ({ ...x, kind: "verse" }));
+      const songs = (r.songs || []).map((x) => ({ kind: "song", id: x.id, display: "♪ " + x.title, text: x.line + (x.license === "unknown" ? "  (licence not checked)" : "") }));
+      // A typed reference first; otherwise songs whose title matches come before word hits in verses.
+      state.results = r.refs.length ? verses.concat(songs) : songs.concat(verses);
       state.sel = 0;
       renderResults(r);
     }, 120);
@@ -186,7 +196,8 @@
   function pickResult(i, live) {
     const x = state.results[i];
     if (!x) return;
-    cmd(live ? "show_ref" : "preview_ref", { ref: x.ref });
+    if (x.kind === "song") cmd(live ? "show_song" : "preview_song", { id: x.id });
+    else cmd(live ? "show_ref" : "preview_ref", { ref: x.ref });
     closeResults(); $("search").value = ""; $("search").blur();
   }
   $("search").addEventListener("keydown", (e) => {

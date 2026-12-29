@@ -78,3 +78,6 @@ footer a { color: var(--accent); text-transform: none; letter-spacing: 0; margin
 #toast.info { background: #1c2a3a; border-color: var(--accent); color: #d7e8ff; }
 dialog { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; }
 dialog td { padding: 0.25rem 0.8rem 0.25rem 0; }
+.song-parts { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.5rem; }
+.song-parts button { padding: 0.2rem 0.55rem; font-size: 0.8rem; }
+.song-parts button.cur { background: var(--live); border-color: var(--live); color: #fff; }
