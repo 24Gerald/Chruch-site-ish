@@ -42,4 +42,4 @@ python -m projector.asr transcribe sermon.wav
 
 ## Status
 
-Phases 0–6 done (foundations, Bible data, audio + speech recognition, verse detection, display + OBS, operator console, song library). Next: Milestone A, a first real service. **Church trial guide: [docs/church-trial.md](docs/church-trial.md)**, Windows scripts in `scripts/windows/` — see [docs/roadmap.md](docs/roadmap.md).
+Phases 0–7 done (foundations, Bible data, audio + speech recognition, verse detection, display + OBS, operator console, song library, song recognition and following). Next: Milestone A, a first real service. **Church trial guide: [docs/church-trial.md](docs/church-trial.md)**, Windows scripts in `scripts/windows/` — see [docs/roadmap.md](docs/roadmap.md).

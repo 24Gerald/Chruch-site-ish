@@ -60,7 +60,7 @@ Choose a theme in the console (top bar). `high-contrast` reads best on LED walls
 
 See the [checklist](sunday-checklist.md). The operator's loop:
 
-* **Worship:** press `D` so "verse 2" in a song isn't read as scripture. Press `D` again when the sermon starts.
+* **Worship:** press `D` so "verse 2" in a song isn't read as scripture. Press `D` again when the sermon starts. With **Follow songs** on (`S`), a recognised song appears in the queue as ♪: press `1`, then `Enter`, and the slides follow the singing. Correct it any time with the section buttons. This works best if the engine gets the vocal feed during worship.
 * **A verse is called:** it appears in the queue with the words it came from. Press `1` to preview it. If it's right, press `Enter`. If not, press `X` to dismiss it, or `/` and type the right one.
 * **Long passages:** `→` and `←` (or a presentation clicker) move through the pages.
 * **Something wrong on screen:** `Esc` clears, `U` goes back.

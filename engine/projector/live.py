@@ -25,6 +25,7 @@ from typing import Iterable
 from projector.audio import Frame, rms_dbfs
 from projector.console.hub import CommandError, ConsoleHub
 from projector.detect.detector import ReferenceDetector
+from projector.detect.songs import SongDetector
 from projector.events import DetectedEvent
 from projector.latency import Stage
 from projector.pipeline import Pipeline
@@ -43,6 +44,9 @@ class Engine:
         self._stop = threading.Event()
         self._last_level = 0.0
         self.record_dir = record_dir  # if set: transcript.jsonl + detections.jsonl for the test corpus
+        self.songs = SongDetector(list(console.songs.songs.values()), lines_per_slide=console.settings.song_lines)
+        self._own_page: int | None = None
+        self.hub.listeners.append(self._on_display)
 
     # ------------------------------------------------------------ recognition thread
     def start(self, frames: Iterable[Frame]) -> None:
@@ -91,10 +95,12 @@ class Engine:
             self._call(self.console.add_transcript(u.kind, u.text))
         if self.record_dir is not None and u.kind == "final" and u.words:
             self._write("transcript.jsonl", {"t0": round(u.t0, 3), "t1": round(u.t1, 3), "text": u.text, "end_of_speech": bool(u.meta.get("end_of_speech"))})
-        if not self.console.settings.detection:
-            return
         text = str(u.meta.get("corrected_text") or u.text)
-        events = self.detector.update(text, u.kind, u.emitted_at, end_of_speech=bool(u.meta.get("end_of_speech")), corrected_books=bool(u.meta.get("corrections")))
+        events = []
+        if self.console.settings.follow:
+            events += self.songs.update(u.text, u.kind, u.emitted_at)
+        if self.console.settings.detection:
+            events += self.detector.update(text, u.kind, u.emitted_at, end_of_speech=bool(u.meta.get("end_of_speech")), corrected_books=bool(u.meta.get("corrections")))
         t_detect = time.perf_counter_ns()
         for ev in events:
             if self.record_dir is not None:
@@ -103,12 +109,53 @@ class Engine:
             self._call(self.handle(ev, origin, self._wall0_ns + int(u.emitted_at * 1e9), t_detect, heard=text))
 
     # ------------------------------------------------------------ on the loop
+    # ------------------------------------------------------------ songs
+    def _on_display(self, msg: dict) -> None:
+        """Keep the song follower in step with what the operator does."""
+        kind = msg.get("type")
+        if kind == "show":
+            s = msg["slide"]
+            if s.get("kind") == "song" and str(s.get("ref", "")).startswith("song:"):
+                sid = s["ref"][5:]
+                if self.songs.song is not None and self.songs.song.id == sid and self.songs.page > 0:
+                    # Taken live from the queue while it was being sung: jump to where the singing is.
+                    self._own_page = self.songs.page
+                    asyncio.ensure_future(self.hub.set_page(self.songs.page))
+                elif sid in self.songs.library:
+                    self.songs.set_song(sid, 0)
+            else:
+                self.songs.stop()
+        elif kind == "clear":
+            self.songs.stop()
+        elif kind == "page" and self.hub.live is not None and self.hub.live.kind == "song":
+            if msg.get("page") != self._own_page:  # the operator moved it: follow on from there
+                self.songs.set_page(int(msg.get("page", 0)))
+            self._own_page = None
+
+    async def _song_event(self, ev: DetectedEvent, heard: str) -> None:
+        live = self.hub.live
+        if ev.type == "song":
+            if live is not None and live.ref == ev.ref:
+                return  # already on screen
+            await self.console.add_to_queue(ev, heard)
+        elif ev.type == "song_line":
+            sid = ev.ref.split("#")[0]
+            if live is not None and live.ref == sid and self.console.settings.follow:
+                page = int(ev.meta.get("page", 0))
+                if page != self.hub.page:
+                    self._own_page = page
+                    await self.hub.set_page(page)
+
     async def handle(self, ev: DetectedEvent, origin_ns: int | None = None, asr_ns: int | None = None, detect_ns: int | None = None, heard: str = "") -> None:
         self.events.append(ev)
+        if ev.type in ("song", "song_line"):
+            await self._song_event(ev, heard)
+            return
         live = self.hub.live
         replaces = ev.meta.get("replaces") if ev.meta else None
         updating_live = live is not None and replaces is not None and live.ref == replaces
-        if not updating_live and not (ev.mode == "auto" and self.console.settings.auto):
+        song_live = live is not None and live.kind == "song"  # songs quote scripture: never auto-project over them
+        if not updating_live and not (ev.mode == "auto" and self.console.settings.auto and not song_live):
             await self.console.add_to_queue(ev, heard)
             return
         try:

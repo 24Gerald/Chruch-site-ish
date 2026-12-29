@@ -66,3 +66,45 @@ def test_detection_off_keeps_transcript(tmp_path):
         assert list(console.transcript) == ["turn to John 3:16 now"] and hub.live is None
 
     asyncio.run(go())
+
+
+def test_song_recognised_queued_then_followed(tmp_path):
+    from projector.songs.library import SongLibrary
+
+    async def go():
+        hub = DisplayHub()
+        lib = SongLibrary.load()
+        console = ConsoleHub(hub, _bible(tmp_path), log_dir=None, songs=lib)
+        console.settings.song_lines = 2
+        eng = Engine(console, _Rec(), asyncio.get_running_loop())
+        t = 0.0
+
+        async def sing(text):
+            nonlocal t
+            t += 4.0
+            for ev in eng.songs.update(text, "final", t):
+                await eng.handle(ev, heard=text)
+            await asyncio.sleep(0)
+
+        await sing("Amazing grace how sweet the sound")
+        assert console.queue and console.queue[0].ref == "song:amazing-grace" and console.queue[0].display == "♪ Amazing Grace"
+        assert hub.live is None  # a recognised song waits for the operator
+        await sing("that saved a wretch like me")
+        await sing("I once was lost but now am found")
+        await console.command({"cmd": "show_queue", "id": console.queue[0].id})
+        await asyncio.sleep(0.01)
+        assert hub.live.ref == "song:amazing-grace" and hub.page == 1  # jumped to where the singing is
+        await sing("was blind but now I see")  # end of the slide: moves on to verse 2
+        assert hub.page == 2
+        await sing("twas grace that taught my heart to fear")
+        assert hub.page == 2
+        await console.command({"cmd": "page", "page": 0})  # operator goes back by hand
+        await sing("that saved a wretch like me")
+        assert hub.page == 1  # follows on from the operator's choice
+        # verse calls during a live song are only queued
+        from projector.events import DetectedEvent
+
+        await eng.handle(DetectedEvent(1.0, "verse", "JHN.3.16", mode="auto", confidence=0.95, meta={}))
+        assert hub.live.ref == "song:amazing-grace" and console.queue[0].ref == "JHN.3.16"
+
+    asyncio.run(go())

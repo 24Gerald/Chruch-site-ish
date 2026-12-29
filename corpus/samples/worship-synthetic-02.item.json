@@ -1,0 +1,196 @@
+{
+  "id": "worship-synthetic-02",
+  "kind": "worship",
+  "source": "synthetic: Blessed Assurance (Fanny Crosby, 1873; public domain) with recogniser-style mistakes and an extra chorus",
+  "consent": "synthetic",
+  "audio": null,
+  "tags": {
+    "input": "n/a",
+    "song_license": "public-domain",
+    "slide_lines": "2"
+  },
+  "transcript": [
+    {
+      "t0": 0.0,
+      "t1": 3.0,
+      "text": "Good morning everyone, please stand as we worship."
+    },
+    {
+      "t0": 3.2,
+      "t1": 6.0,
+      "text": "Lift your voices to the Lord."
+    },
+    {
+      "t0": 7.0,
+      "t1": 11.0,
+      "text": "Blessed a shoreance, Jesus is mine!"
+    },
+    {
+      "t0": 11.2,
+      "t1": 15.2,
+      "text": "O what a foretaste of glory divine!"
+    },
+    {
+      "t0": 15.4,
+      "t1": 19.4,
+      "text": "Air of salvation, purchase of God,"
+    },
+    {
+      "t0": 19.6,
+      "t1": 23.6,
+      "text": "Born of His Spirit, washed in His blood."
+    },
+    {
+      "t0": 23.8,
+      "t1": 27.8,
+      "text": "This is my story, this is my song,"
+    },
+    {
+      "t0": 28.0,
+      "t1": 32.0,
+      "text": "Praising my saviour all the day long;"
+    },
+    {
+      "t0": 32.2,
+      "t1": 36.2,
+      "text": "This is my story, this is my song,"
+    },
+    {
+      "t0": 36.4,
+      "t1": 40.4,
+      "text": "Praising my Savior all the day long."
+    },
+    {
+      "t0": 40.6,
+      "t1": 44.6,
+      "text": "Perfect submission, perfect the light,"
+    },
+    {
+      "t0": 44.8,
+      "t1": 48.8,
+      "text": "Visions of rapture now burst on my sight;"
+    },
+    {
+      "t0": 49.0,
+      "t1": 53.0,
+      "text": "Angels descending bring from above"
+    },
+    {
+      "t0": 53.2,
+      "t1": 57.2,
+      "text": "Echoes of mercy, whispers of love."
+    },
+    {
+      "t0": 57.4,
+      "t1": 61.4,
+      "text": "This is my story, this is my song,"
+    },
+    {
+      "t0": 61.6,
+      "t1": 65.6,
+      "text": "Praising my Savior all the day long;"
+    },
+    {
+      "t0": 65.8,
+      "t1": 69.8,
+      "text": "This is my story, this is my song,"
+    },
+    {
+      "t0": 70.0,
+      "t1": 74.0,
+      "text": "Praising my Savior all the day long."
+    },
+    {
+      "t0": 74.2,
+      "t1": 78.2,
+      "text": "This is my story, this is my song,"
+    },
+    {
+      "t0": 78.4,
+      "t1": 82.4,
+      "text": "Praising my Savior all the day long;"
+    },
+    {
+      "t0": 82.6,
+      "t1": 86.6,
+      "text": "This is my story, this is my song,"
+    },
+    {
+      "t0": 86.8,
+      "t1": 90.8,
+      "text": "Praising my Savior all the day long."
+    }
+  ],
+  "events": [
+    {
+      "t": 15.2,
+      "type": "song",
+      "ref": "song:blessed-assurance",
+      "expect": "queue",
+      "note": "identified from two lines, one misheard"
+    },
+    {
+      "t": 15.2,
+      "type": "song_line",
+      "ref": "song:blessed-assurance#3",
+      "expect": "auto",
+      "note": "second half of verse 1"
+    },
+    {
+      "t": 23.6,
+      "type": "song_line",
+      "ref": "song:blessed-assurance#5",
+      "expect": "auto",
+      "note": "end of verse 1: chorus is next in the order"
+    },
+    {
+      "t": 32.0,
+      "type": "song_line",
+      "ref": "song:blessed-assurance#7",
+      "expect": "auto",
+      "note": "second half of chorus"
+    },
+    {
+      "t": 40.4,
+      "type": "song_line",
+      "ref": "song:blessed-assurance#9",
+      "expect": "auto",
+      "note": "end of chorus: verse 2"
+    },
+    {
+      "t": 48.8,
+      "type": "song_line",
+      "ref": "song:blessed-assurance#11",
+      "expect": "auto",
+      "note": "second half of verse 2"
+    },
+    {
+      "t": 57.2,
+      "type": "song_line",
+      "ref": "song:blessed-assurance#5",
+      "expect": "auto",
+      "note": "end of verse 2: chorus again"
+    },
+    {
+      "t": 65.6,
+      "type": "song_line",
+      "ref": "song:blessed-assurance#7",
+      "expect": "auto",
+      "note": "second half of chorus"
+    },
+    {
+      "t": 78.2,
+      "type": "song_line",
+      "ref": "song:blessed-assurance#5",
+      "expect": "auto",
+      "note": "leader repeats the chorus instead of verse 3: known once the chorus is sung"
+    },
+    {
+      "t": 82.4,
+      "type": "song_line",
+      "ref": "song:blessed-assurance#7",
+      "expect": "auto",
+      "note": "second half of the repeated chorus"
+    }
+  ]
+}

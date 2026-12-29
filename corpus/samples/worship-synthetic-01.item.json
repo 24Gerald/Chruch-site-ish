@@ -4,21 +4,87 @@
   "source": "synthetic: Amazing Grace (John Newton, 1779; public domain), sung with a repeated verse",
   "consent": "synthetic",
   "audio": null,
-  "tags": {"input": "n/a", "song_license": "public-domain"},
+  "tags": {
+    "input": "n/a",
+    "song_license": "public-domain"
+  },
   "transcript": [
-    {"t0": 0.0,  "t1": 5.0,  "text": "Amazing grace how sweet the sound"},
-    {"t0": 5.2,  "t1": 10.0, "text": "that saved a wretch like me"},
-    {"t0": 10.2, "t1": 15.0, "text": "I once was lost but now am found"},
-    {"t0": 15.2, "t1": 20.0, "text": "was blind but now I see"},
-    {"t0": 20.5, "t1": 25.5, "text": "'Twas grace that taught my heart to fear"},
-    {"t0": 25.7, "t1": 30.5, "text": "and grace my fears relieved"},
-    {"t0": 31.0, "t1": 36.0, "text": "Amazing grace how sweet the sound"},
-    {"t0": 36.2, "t1": 41.0, "text": "that saved a wretch like me"}
+    {
+      "t0": 0.0,
+      "t1": 5.0,
+      "text": "Amazing grace how sweet the sound"
+    },
+    {
+      "t0": 5.2,
+      "t1": 10.0,
+      "text": "that saved a wretch like me"
+    },
+    {
+      "t0": 10.2,
+      "t1": 15.0,
+      "text": "I once was lost but now am found"
+    },
+    {
+      "t0": 15.2,
+      "t1": 20.0,
+      "text": "was blind but now I see"
+    },
+    {
+      "t0": 20.5,
+      "t1": 25.5,
+      "text": "'Twas grace that taught my heart to fear"
+    },
+    {
+      "t0": 25.7,
+      "t1": 30.5,
+      "text": "and grace my fears relieved"
+    },
+    {
+      "t0": 31.0,
+      "t1": 36.0,
+      "text": "Amazing grace how sweet the sound"
+    },
+    {
+      "t0": 36.2,
+      "t1": 41.0,
+      "text": "that saved a wretch like me"
+    }
   ],
   "events": [
-    {"t": 10.0, "type": "song",      "ref": "song:amazing-grace",    "expect": "queue", "note": "identify from the first two lines"},
-    {"t": 10.0, "type": "song_line", "ref": "song:amazing-grace#3",  "expect": "auto",  "note": "advance to line 3 (verse 1, second half) as line 3 starts"},
-    {"t": 20.0, "type": "song_line", "ref": "song:amazing-grace#5",  "expect": "auto",  "note": "advance to verse 2"},
-    {"t": 30.5, "type": "song_line", "ref": "song:amazing-grace#1",  "expect": "auto",  "note": "worship leader goes back to verse 1 (repeat, not in the written order)"}
+    {
+      "t": 5.0,
+      "type": "song",
+      "ref": "song:amazing-grace",
+      "expect": "queue",
+      "note": "identify from the first line: distinctive, and no other song shares it"
+    },
+    {
+      "t": 10.0,
+      "type": "song_line",
+      "ref": "song:amazing-grace#3",
+      "expect": "auto",
+      "note": "2-line slides: move to lines 3-4 as line 2 ends"
+    },
+    {
+      "t": 20.0,
+      "type": "song_line",
+      "ref": "song:amazing-grace#5",
+      "expect": "auto",
+      "note": "end of verse 1: move to verse 2"
+    },
+    {
+      "t": 34.0,
+      "type": "song_line",
+      "ref": "song:amazing-grace#1",
+      "expect": "auto",
+      "note": "worship leader goes back to verse 1 (not in the written order): known once 'Amazing grace how sweet' is sung again"
+    },
+    {
+      "t": 41.0,
+      "type": "song_line",
+      "ref": "song:amazing-grace#3",
+      "expect": "auto",
+      "note": "after the repeated first half of verse 1, move to its second half"
+    }
   ]
 }

@@ -61,6 +61,7 @@ class QueueItem:
 class Settings:
     auto: bool = True  # confident picks go on screen by themselves
     detection: bool = True  # listen for references at all (turn off during worship)
+    follow: bool = True  # recognise songs and move song slides with the singing
     translation: str = ""  # default translation; "" = the store's default
     ccli_licence: str = ""  # the church's CCLI licence number, shown on CCLI song slides
     song_lines: int = 4  # lines per song slide
@@ -177,7 +178,9 @@ class ConsoleHub:
 
     async def add_to_queue(self, ev: DetectedEvent, heard: str = "") -> QueueItem:
         reasons = ev.meta.get("reasons") if ev.meta else None
-        item = QueueItem(ev.ref, ref_title(ev.ref), ev.confidence, ev.translation, "; ".join(reasons or []), heard, would_auto=ev.mode == "auto")
+        title = f"♪ {ev.meta.get('title', ev.ref)}" if ev.type == "song" else ref_title(ev.ref)
+        reason = "song recognised from the singing" if ev.type == "song" else "; ".join(reasons or [])
+        item = QueueItem(ev.ref, title, ev.confidence, ev.translation, reason, heard, would_auto=ev.mode == "auto")
         # The same reference again (or a revision of a queued one) replaces the older entry.
         replaces = ev.meta.get("replaces") if ev.meta else None
         for old in list(self.queue):
@@ -267,9 +270,17 @@ async def _go_live(h: ConsoleHub, m: dict):
     return {"slide": slide.to_dict()}
 
 
+def _queue_slide(h: ConsoleHub, q: QueueItem, translation: str | None = None) -> Slide:
+    if q.ref.startswith("song:"):
+        slide = _song(h, {"id": q.ref[5:].split("#")[0]})
+        slide.source, slide.confidence = "queue", q.confidence
+        return slide
+    return h.slide_for(q.ref, translation or q.translation, source="queue", confidence=q.confidence)
+
+
 async def _show_queue(h: ConsoleHub, m: dict):
     q = h._take(int(m["id"]))
-    slide = h.slide_for(q.ref, m.get("translation") or q.translation, source="queue", confidence=q.confidence)
+    slide = _queue_slide(h, q, m.get("translation"))
     slide.qid = q.id
     h.queue.remove(q)
     await h._queue_changed()
@@ -279,7 +290,7 @@ async def _show_queue(h: ConsoleHub, m: dict):
 
 async def _preview_queue(h: ConsoleHub, m: dict):
     q = h._take(int(m["id"]))
-    slide = h.slide_for(q.ref, q.translation, source="queue", confidence=q.confidence)
+    slide = _queue_slide(h, q)
     h.preview_qid = q.id
     await h.display.set_preview(slide)
     return {"slide": slide.to_dict()}
@@ -322,6 +333,8 @@ async def _settings(h: ConsoleHub, m: dict):
         h.settings.auto = bool(m["auto"])
     if "detection" in m:
         h.settings.detection = bool(m["detection"])
+    if "follow" in m:
+        h.settings.follow = bool(m["follow"])
     if "ccli_licence" in m:
         h.settings.ccli_licence = str(m["ccli_licence"]).strip()
     if m.get("translation"):

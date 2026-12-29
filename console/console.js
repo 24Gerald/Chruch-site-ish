@@ -79,6 +79,7 @@
   function renderSettings() {
     $("auto").checked = !!state.settings.auto;
     $("detection").checked = !!state.settings.detection;
+    $("follow").checked = !!state.settings.follow;
     if (state.settings.translation) $("translation").value = state.settings.translation;
   }
   function renderDisplays(list) {
@@ -160,6 +161,7 @@
   // ------------------------------------------------------------ settings
   $("auto").onchange = (e) => cmd("settings", { auto: e.target.checked }).then((r) => r && toast(r.auto ? "Auto-projection on" : "Auto-projection off: everything goes to the queue", true));
   $("detection").onchange = (e) => cmd("settings", { detection: e.target.checked }).then((r) => r && toast(r.detection ? "Listening for verses" : "Not listening for verses (transcript continues)", true));
+  $("follow").onchange = (e) => cmd("settings", { follow: e.target.checked }).then((r) => r && toast(r.follow ? "Following songs: recognised songs go to the queue; live song slides move with the singing" : "Not following songs (slides move only by hand)", true));
   $("translation").onchange = (e) => cmd("settings", { translation: e.target.value });
   $("theme").onchange = (e) => cmd("theme", { layout: "fullscreen", theme: e.target.value });
 
@@ -245,7 +247,7 @@
       ArrowRight: () => cmd("page", { page: "next" }), PageDown: () => cmd("page", { page: "next" }),
       b: () => $("blackout").click(), u: () => cmd("undo"),
       x: () => state.queue[0] && cmd("dismiss", { id: state.queue[0].id }),
-      a: () => $("auto").click(), d: () => $("detection").click(),
+      a: () => $("auto").click(), d: () => $("detection").click(), s: () => $("follow").click(),
       "/": () => $("search").focus(), "?": () => $("help").showModal(),
     };
     if (e.ctrlKey && k.toLowerCase() === "z") { cmd("undo"); e.preventDefault(); return; }

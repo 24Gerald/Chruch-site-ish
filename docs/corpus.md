@@ -30,7 +30,7 @@ One JSON file per clip, named `*.item.json`, anywhere under `corpus/`:
 ```
 
 * `t` (seconds) is the moment the words that identify the event **end**. Latency is measured from there.
-* `type`: `verse`, `song` (song identified), `song_line` (the slide should move to this line), `suggestion` (unnamed scripture).
+* `type`: `verse`, `song` (song identified), `song_line` (the slide should move to the slide starting at this line; labels assume **2-line slides**, line numbers count each section once in written order), `suggestion` (unnamed scripture).
 * `expect`: `auto` (fine to project by itself), `queue` (should be offered, operator confirms) or `suggest`. Suggestions may never be `auto`.
 * `translation`: set it when the preacher asks for a specific translation.
 * The transcript is a human-corrected transcript. Until Phase 2 the benchmark replays it instead of audio, which tests detection on its own; with audio the same labels also test ASR.

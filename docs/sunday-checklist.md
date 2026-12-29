@@ -14,6 +14,8 @@
 
 **During worship**
 - [ ] `D` = stop listening for verses (songs say "verse 2" too)
+- [ ] **Follow songs** on (`S`): a recognised song appears in the queue as ♪ → `1` → `Enter`; slides then move with the singing
+- [ ] Wrong slide? click the right section button, or `→` `←`: following continues from there
 
 **Sermon**
 - [ ] `D` again = listen for verses
@@ -32,3 +34,4 @@
 | `→` `←` | next / previous page | `Esc` | clear screen |
 | `B` | blackout | `U` | undo |
 | `A` | auto-project on/off | `D` | listen for verses on/off |
+| `S` | follow songs on/off | | |

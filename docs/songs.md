@@ -55,9 +55,31 @@ To change a song (words, order, licence), edit its `.song.json`. `order` lists s
 
 ## In the service
 
-In the console, search (`/`) finds songs by title, first line or any words, marked ♪. `Enter` previews, `Enter` again goes live. Each section is its own slide in the sung order. `→` / `←` move through it, and the section buttons under the live screen jump around: back to the chorus, or skip a verse. Phase 7 will follow the singing and move the slides by itself.
+In the console, search (`/`) finds songs by title, first line or any words, marked ♪. `Enter` previews, `Enter` again goes live. Each section is its own slide in the sung order. `→` / `←` move through it, and the section buttons under the live screen jump around: back to the chorus, or skip a verse. With **Follow songs** on (key `S`), the engine also recognises songs and moves the slides itself (next section).
 
 Slides show the title and section, and the credit line the licence requires. For CCLI songs: authors, ©, "CCLI Song # …" and the church's "CCLI Licence # …". Set the church's number with `CCLI=` in `scripts/windows/settings.bat` (or `--ccli-licence`).
+
+## Following the singing
+
+![Console while a song is followed](images/console-worship.jpg)
+
+With **Follow songs** on (`S` in the console), the engine listens to the singing as well:
+
+1. **Recognising the song.** The transcript is matched against every line in the library. Matching allows for misheard words: in testing it named *Blessed Assurance* from "Bless the sureings, Jesus is mine". Rare words count for more than common ones ("Lord", "Jesus", "praise"). The song is offered **in the queue** (♪) once two of its lines have matched, or one long, distinctive line that no other song shares. Nothing goes up by itself: the operator presses `1`, then `Enter`.
+2. **Moving the slides.** While the song is live, the slide follows the line being sung, in the sung order. Repeated lines (choruses often sing the same line twice) are resolved by where we are in the song. Jumps are followed when the words say so: back to the chorus, verse 1 again, a skipped verse.
+3. **On time.** As the last line of a slide is nearly finished, the next slide goes up, as an operator would do it. If the worship leader goes somewhere else instead, the first words of the new part correct it (1–3 s).
+4. **The operator always wins.** Pick any section button or press `→` / `←`, and following carries on from there. Put a song up by hand, and following starts on it. Taking a recognised song live jumps straight to the part being sung.
+
+While a song is on screen, verse calls never go up by themselves (songs quote scripture). They wait in the queue.
+
+Works best with the **vocal bus or the lead vocal** feeding the engine, not the full band mix. Keep **Listen for verses** off (`D`) during worship, and **Follow songs** on.
+
+How well it does (synthetic material only so far):
+
+* Hand transcripts with typical recognition mistakes, 2 songs including a repeated-lines chorus and an unscheduled extra chorus: both songs recognised, **13 of 13** slide changes right, 2 extra early moves where the leader did something unannounced.
+* The same songs as robotic synthetic speech through Whisper: **21 of 26** slide changes. The misses come from lines Whisper misheard badly. Real singing, especially a choir, will be harder than this: Whisper is trained mostly on speech.
+
+Recordings of the church's worship (vocal feed, with consent) will show how it does on real singing. Recognising songs from the melody, for when the words are hard to hear, is planned for later.
 
 ## CCLI reporting
 

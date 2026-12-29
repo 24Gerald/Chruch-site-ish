@@ -56,3 +56,12 @@ def test_parser_quality_gate():
     v = rep["by_type"]["verse"]
     assert v["recall"] == 1.0 and v["precision"] == 1.0, rep["misses"] + rep["false_alarms"]
     assert v["wrong_auto"] == 0 and v["unsafe_auto"] == 0 and v["wrong_translation"] == 0
+
+
+def test_song_quality_gate():
+    """Song recognition and following must not get worse on the sample worship items."""
+    rep = run_benchmark(load_corpus(DEFAULT_CORPUS, kind="worship"), "songs")
+    song, line = rep["by_type"]["song"], rep["by_type"]["song_line"]
+    assert song["recall"] == 1.0 and song["precision"] == 1.0, rep["misses"] + rep["false_alarms"]
+    assert line["recall"] == 1.0, rep["misses"]
+    assert line["fp"] <= 2  # only the early moves before an unannounced repeat

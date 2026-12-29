@@ -29,8 +29,11 @@
   - see docs/songs.md; 12 public-domain hymns; songs in the console and on screen; CCLI usage report
   - [ ] Try the EasyWorship and ProPresenter 6 importers on the church's real files
   - [ ] Apply for CCLI SongSelect API access (partner programme)
-- [ ] **7 Song recognition + line following**
-- **Milestone B**
+- [x] **7 Song recognition + line following**
+  - fuzzy lyric matching, song offered in the queue, line follower with repeats / jumps / early advance, operator override; see docs/songs.md
+  - [ ] Test on real worship recordings (vocal feed); tune thresholds
+  - [ ] Melody tie-breaker for songs whose words are hard to hear (later)
+- **Milestone B**: songs in a real service (follow the singing with the operator watching)
 - [ ] **8 Scripture suggestions**
 - **Milestone C**
 - [ ] **9 Packaging and hardening**: Windows installer, auto-update, crash recovery

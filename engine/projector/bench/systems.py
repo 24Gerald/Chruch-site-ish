@@ -93,8 +93,34 @@ def _parser() -> Detector:
     return ReferenceDetector()
 
 
+BENCH_LINES_PER_SLIDE = 2  # song_line labels in the corpus assume 2-line slides
+
+
+def _songs() -> Detector:
+    from projector.detect.songs import SongDetector
+    from projector.songs.library import SongLibrary
+
+    return SongDetector(list(SongLibrary.load().songs.values()), lines_per_slide=BENCH_LINES_PER_SLIDE)
+
+
+class Combined:
+    """Several detectors on the same transcript (what the live engine does)."""
+
+    def __init__(self, *parts: Detector) -> None:
+        self.parts = parts
+
+    def reset(self) -> None:
+        for p in self.parts:
+            p.reset()
+
+    def feed(self, segment: TranscriptSegment) -> list[DetectedEvent]:
+        return [e for p in self.parts for e in p.feed(segment)]
+
+
 SYSTEMS: dict[str, Callable[[], Detector]] = {
     "null": NullDetector,
     "naive": NaiveRegexDetector,
     "parser": _parser,  # Phase 3 reference detector
+    "songs": _songs,  # Phase 7 song recognition + following
+    "all": lambda: Combined(_parser(), _songs()),
 }

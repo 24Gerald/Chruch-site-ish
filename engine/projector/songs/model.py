@@ -122,14 +122,26 @@ class Song:
     def first_line(self) -> str:
         return self.sections[0].lines[0] if self.sections and self.sections[0].lines else ""
 
+    def section_first_line(self) -> dict[str, int]:
+        first, n = {}, 1
+        for s in self.sections:
+            first[s.id] = n
+            n += len(s.lines)
+        return first
+
     def slides(self, max_lines: int = 4) -> list[dict]:
-        """Slides in sung order: each section, split into pieces of at most ``max_lines`` lines."""
+        """Slides in sung order: each section, split into pieces of at most ``max_lines`` lines.
+
+        Each slide says which song lines it holds (``first_line`` .. ``last_line``), so a
+        repeated chorus is several slides with the same line numbers."""
         out = []
+        first = self.section_first_line()
         for s in self.play_order():
             chunks = [s.lines[i : i + max_lines] for i in range(0, len(s.lines), max_lines)] or [[]]
             for k, chunk in enumerate(chunks):
                 label = s.label + (f" ({k + 1}/{len(chunks)})" if len(chunks) > 1 else "")
-                out.append({"section": s.id, "label": label, "lines": chunk})
+                start = first[s.id] + k * max_lines
+                out.append({"section": s.id, "label": label, "lines": chunk, "first_line": start, "last_line": start + len(chunk) - 1})
         return out
 
     def credit(self, church_ccli_licence: str = "") -> str:
