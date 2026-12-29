@@ -51,7 +51,7 @@ _NAIVE_BOOKS = {
 _NUM = r"(\d+)"
 _NAIVE_RE = re.compile(
     r"\b(" + "|".join(sorted(_NAIVE_BOOKS, key=len, reverse=True)) + r")\s+"
-    r"(?:chapter\s+)?" + _NUM + r"(?:\s*[:.,]\s*|\s+(?:verse\s+)?)" + _NUM + r"\b",
+    r"(?:chapter\s+)?" + _NUM + r"(?:\s*[:.,-]\s*|,?\s+(?:verse\s+)?)" + _NUM + r"\b",
     re.IGNORECASE,
 )
 
@@ -61,18 +61,27 @@ class NaiveRegexDetector:
 
     It ignores number words, chapter context ("verse 5"), ranges and translation
     calls on purpose; the Phase 3 parser has to beat it on the corpus.
+
+    Speech recognition delivers text a few words at a time, so it keeps a rolling
+    window of recent text and reports each match once, when it completes.
     """
 
+    WINDOW = 160
+
     def reset(self) -> None:
-        pass
+        self.buf = ""
 
     def feed(self, segment: TranscriptSegment) -> list[DetectedEvent]:
+        old_len = len(self.buf)
+        self.buf = (self.buf + " " + segment.text.strip()).strip()
         out = []
-        for m in _NAIVE_RE.finditer(segment.text):
+        for m in _NAIVE_RE.finditer(self.buf):
+            if m.end() <= old_len:
+                continue  # already reported
             book = _NAIVE_BOOKS[m.group(1).lower()]
-            out.append(
-                DetectedEvent(t=segment.t1, type="verse", ref=f"{book}.{m.group(2)}.{m.group(3)}", mode="queue")
-            )
+            out.append(DetectedEvent(t=segment.t1, type="verse", ref=f"{book}.{m.group(2)}.{m.group(3)}", mode="queue"))
+        if len(self.buf) > self.WINDOW:
+            self.buf = self.buf[-self.WINDOW :]
         return out
 
 

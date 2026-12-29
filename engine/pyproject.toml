@@ -7,10 +7,16 @@ name = "projector-engine"
 version = "0.0.1"
 description = "Live church projection engine: speech to scripture and lyrics on screen"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# local speech recognition (Whisper) + the Silero VAD model it bundles
+asr = ["faster-whisper>=1.1", "scipy>=1.11"]
+# live sound-card / mixer input
+audio = ["sounddevice>=0.4"]
+# optional cloud recognition (Deepgram)
+cloud = ["websockets>=12"]
 
 [tool.setuptools.packages.find]
 include = ["projector*"]

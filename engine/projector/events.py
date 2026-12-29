@@ -47,6 +47,7 @@ class TranscriptSegment:
     t1: float
     text: str
     final: bool = True
+    available_at: float | None = None  # stream time the recogniser delivered it (audio runs)
 
 
 @dataclass

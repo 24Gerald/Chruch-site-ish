@@ -34,6 +34,7 @@ class CorpusItem:
     audio: Path | None = None
     tags: dict[str, str] = field(default_factory=dict)
     source: str = ""
+    derived_from: str | None = None  # e.g. synthetic speech made from another item
 
 
 class CorpusError(ValueError):
@@ -110,6 +111,7 @@ def load_item(path: Path, root: Path | None = None) -> CorpusItem:
         audio=audio,
         tags=dict(d.get("tags", {})),
         source=d.get("source", ""),
+        derived_from=d.get("derived_from"),
     )
 
 

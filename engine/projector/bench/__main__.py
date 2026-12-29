@@ -32,6 +32,14 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--asr-delay-ms", type=float, default=0.0)
     r.add_argument("--window-s", type=float, default=5.0)
     r.add_argument("--json", type=Path, help="also write the full report here")
+    r.add_argument("--audio", action="store_true", help="use the items' audio through real ASR instead of their transcripts")
+    r.add_argument("--engine", default="whisper", choices=["whisper", "deepgram"])
+    r.add_argument("--model", default="base.en")
+
+    sy = sub.add_parser("synth", help="make synthetic speech audio for the corpus items with espeak-ng (for testing only)")
+    sy.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS)
+    sy.add_argument("--voices", default="en-us,en-gb,en-029")
+    sy.add_argument("--speed", type=int, default=165)
 
     args = ap.parse_args(argv)
     try:
@@ -45,7 +53,32 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ok: {len(items)} items, {n_labels} labels in {args.corpus}")
         return 0
 
-    report = run_benchmark(items, args.system, args.asr_delay_ms, args.window_s)
+    if args.cmd == "synth":
+        from projector.bench.synth import synthesize
+
+        for path in synthesize([i for i in items if "@" not in i.id], args.corpus, args.voices.split(","), args.speed):
+            print(f"wrote {path}")
+        return 0
+
+    make = None
+    if args.audio:
+        from projector.asr.factory import make_recognizer
+
+        model, engine = args.model, args.engine
+        _shared: list[object] = []
+
+        def make():  # load the model once, fresh streaming state per item
+            if engine == "whisper" and _shared:
+                from projector.asr.biasing import bias_prompt
+                from projector.asr.streaming import LocalAgreementStreamer
+
+                return LocalAgreementStreamer(_shared[0], prompt=bias_prompt())  # type: ignore[arg-type]
+            rec = make_recognizer(engine, model)
+            if engine == "whisper":
+                _shared.append(rec.backend)
+            return rec
+
+    report = run_benchmark(items, args.system, args.asr_delay_ms, args.window_s, make_recognizer=make)
     print(format_report(report))
     if args.json:
         args.json.write_text(json.dumps(report, indent=2), encoding="utf-8")

@@ -5,7 +5,11 @@
 - [x] **1 Bible data**: unified schema, versification mapping, translation pack importer, spoken book-name aliases, <1 ms lookup
   - Shipped packs: KJV, WEB, ASV, BSB, MSB (all public domain). Importers: USFM, verse-per-line, VPL
   - [ ] Check the Hebrew numbering table against a real pack when one is needed
-- [ ] **2 Audio + ASR**: input selection, VAD, streaming local ASR, cloud adapter, book-name biasing, accent testing
+- [x] **2 Audio + ASR**: input selection, VAD, streaming local ASR, cloud adapter, book-name biasing, accent testing harness
+  - Silero VAD, faster-whisper with local-agreement streaming, Deepgram adapter, book-name prompt + correction, WER by accent; see docs/asr.md
+  - [ ] Test live input on the church PC and mixer (not possible in the cloud container)
+  - [ ] Test the Deepgram adapter against the real service (needs an API key)
+  - [ ] Record and label Nigerian-English sermon clips, then pick the default model
 - [ ] **3 Reference detection**: parser, chapter context, partial-transcript debounce, confidence / auto rules
 - [ ] **4 Display + OBS**: themes, fullscreen / lower-third, auto-size and paginate, obs-websocket, fallbacks
 - [ ] **5 Operator console**: transcript, queue, preview / live, hotkeys, manual search, translation switch, blackout, undo, service log
