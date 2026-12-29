@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+# Recordings stay out of git (consent / size); see docs/corpus.md
+corpus/audio/
+*.wav
+*.mp3
+*.flac
+*.m4a
+# Local run output
+*.latency.jsonl
+bench-results/

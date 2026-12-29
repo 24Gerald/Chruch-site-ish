@@ -1,0 +1,28 @@
+{
+  "id": "sermon-synthetic-01",
+  "kind": "sermon",
+  "source": "synthetic: written by hand to cover common ways a preacher calls a verse",
+  "consent": "synthetic",
+  "audio": null,
+  "tags": {"accent": "n/a", "mic": "n/a", "translation_read": "KJV"},
+  "transcript": [
+    {"t0": 0.0,  "t1": 4.2,  "text": "Good morning church, please turn your Bibles with me to John 3:16."},
+    {"t0": 4.4,  "t1": 10.8, "text": "For God so loved the world that he gave his only begotten Son."},
+    {"t0": 11.0, "t1": 15.6, "text": "Now go with me to Romans chapter 8 verse 28."},
+    {"t0": 15.8, "t1": 21.0, "text": "And we know that all things work together for good to them that love God."},
+    {"t0": 21.2, "t1": 24.0, "text": "Look at verse 31 of that same chapter."},
+    {"t0": 24.2, "t1": 29.5, "text": "If God be for us, who can be against us? Somebody shout amen."},
+    {"t0": 29.7, "t1": 34.0, "text": "Psalm twenty three, verse one. Read it with me in the King James."},
+    {"t0": 34.2, "t1": 38.0, "text": "The Lord is my shepherd, I shall not want."},
+    {"t0": 38.2, "t1": 45.0, "text": "Like the prodigal son, when he came to himself, he arose and went back to his father."},
+    {"t0": 45.2, "t1": 49.0, "text": "First Corinthians thirteen four through seven tells us what love is."}
+  ],
+  "events": [
+    {"t": 4.2,  "type": "verse", "ref": "JHN.3.16",  "expect": "auto",  "note": "book chapter:verse, digits"},
+    {"t": 15.6, "type": "verse", "ref": "ROM.8.28",  "expect": "auto",  "note": "chapter N verse N form"},
+    {"t": 24.0, "type": "verse", "ref": "ROM.8.31",  "expect": "queue", "note": "verse only; needs chapter context from the previous call"},
+    {"t": 31.6, "type": "verse", "ref": "PSA.23.1",  "expect": "auto",  "note": "number words; translation call 'King James' follows", "translation": "KJV"},
+    {"t": 45.0, "type": "suggestion", "ref": "LUK.15.17-20", "expect": "suggest", "note": "allusion to the prodigal son, never named"},
+    {"t": 48.0, "type": "verse", "ref": "1CO.13.4-7", "expect": "queue", "note": "ordinal book name, number words, 'through' range"}
+  ]
+}

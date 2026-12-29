@@ -1,0 +1,20 @@
+# Roadmap
+
+- [x] **0 Foundations**: repo layout, per-stage latency instrumentation, corpus format + benchmark harness, CI
+  - [ ] Collect and label real sermon and worship clips (needs the church; see docs/corpus.md)
+- [ ] **1 Bible data**: unified schema, versification mapping, translation pack importer, spoken book-name aliases, <1 ms lookup
+- [ ] **2 Audio + ASR**: input selection, VAD, streaming local ASR, cloud adapter, book-name biasing, accent testing
+- [ ] **3 Reference detection**: parser, chapter context, partial-transcript debounce, confidence / auto rules
+- [ ] **4 Display + OBS**: themes, fullscreen / lower-third, auto-size and paginate, obs-websocket, fallbacks
+- [ ] **5 Operator console**: transcript, queue, preview / live, hotkeys, manual search, translation switch, blackout, undo, service log
+- **Milestone A**: Bible MVP in a real service
+- [ ] **6 Song library**: schema, importers (OpenLP, EasyWorship, ProPresenter, plain text), CCLI SongSelect, license tracking
+- [ ] **7 Song recognition + line following**
+- **Milestone B**
+- [ ] **8 Scripture suggestions**
+- **Milestone C**
+- [ ] **9 Packaging and hardening**: Windows installer, auto-update, crash recovery
+
+Parallel, non-code: license applications for NLT (Tyndale), NKJV (Thomas Nelson), NIV (Biblica), TPT (BroadStreet) or via API.Bible; CCLI SongSelect.
+
+Later: melody tie-breaker for songs, Yoruba / Igbo / Pidgin, multi-campus sync, accounts.
