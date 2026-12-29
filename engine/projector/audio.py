@@ -234,6 +234,12 @@ class WavRecorder:
     def close(self) -> None:
         self._w.close()
 
+    def tee_open(self, frames: Iterator[Frame]) -> Iterator[Frame]:
+        """Like ``tee`` but keeps the file open (a live input that may be reopened)."""
+        for f in frames:
+            self.write(f.samples)
+            yield f
+
     def tee(self, frames: Iterator[Frame]) -> Iterator[Frame]:
         try:
             for f in frames:

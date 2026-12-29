@@ -111,6 +111,8 @@ def test_console_websocket_end_to_end():
             r = await client.post("/api/command", json={"cmd": "clear"})
             assert (await r.json())["ok"]
             assert (await client.get("/api/log.csv")).status == 200
+            health = await (await client.get("/api/health")).json()
+            assert health["version"] and health["engine"] == console.engine_status and health["consoles"] == 1
             await ws.close()
 
     run(go())

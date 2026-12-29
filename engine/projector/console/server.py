@@ -80,6 +80,26 @@ async def api_log(request):
     return _json(request.app[CONSOLE].log)
 
 
+STARTED = __import__("time").time()
+
+
+async def api_health(request):
+    import time
+
+    from projector import __version__
+
+    hub = request.app[CONSOLE]
+    displays = hub.display.status()["displays"]
+    return _json({
+        "version": __version__,
+        "uptime_s": round(time.time() - STARTED),
+        "engine": hub.engine_status,
+        "screens": sum(1 for d in displays if not d.get("preview") and not str(d.get("name", "")).startswith("console")),
+        "consoles": len(hub.clients),
+        "live": hub.display.live.title if hub.display.live else None,
+    })
+
+
 async def api_log_csv(request):
     return web.Response(text=request.app[CONSOLE].log_csv(), content_type="text/csv", headers={"Content-Disposition": "attachment; filename=service-log.csv"})
 
@@ -96,6 +116,7 @@ def add_console(app: web.Application, hub: ConsoleHub, token: str = "") -> None:
             web.get("/api/transcript", api_transcript),
             web.get("/api/log", api_log),
             web.get("/api/log.csv", api_log_csv),
+            web.get("/api/health", api_health),
             web.static("/console/static", CONSOLE_DIR, show_index=False),
         ]
     )

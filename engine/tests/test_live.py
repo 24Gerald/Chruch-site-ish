@@ -108,3 +108,105 @@ def test_song_recognised_queued_then_followed(tmp_path):
         assert hub.live.ref == "song:amazing-grace" and console.queue[0].ref == "JHN.3.16"
 
     asyncio.run(go())
+
+
+def test_state_survives_a_restart(tmp_path):
+    import json
+    import time
+
+    from projector import state
+
+    path = tmp_path / "state.json"
+
+    async def first_run():
+        hub = DisplayHub()
+        c = ConsoleHub(hub, _bible(tmp_path), log_dir=None, state_path=path)
+        await c.command({"cmd": "settings", "auto": False, "ccli_licence": "12345"})
+        await c.command({"cmd": "show_ref", "ref": "PSA.91.1-4"})
+        await c.command({"cmd": "page", "page": 1})
+        await c.command({"cmd": "blackout", "on": True})
+
+    asyncio.run(first_run())
+    assert json.loads(path.read_text())["live"]["ref"] == "PSA.91.1-4"
+
+    hub = DisplayHub()  # the "restarted" engine
+    c = ConsoleHub(hub, _bible(tmp_path), log_dir=None, state_path=path)
+    msg = state.restore(c, path)
+    assert "screen restored" in msg and hub.live.ref == "PSA.91.1-4" and hub.page == 1 and hub.blackout
+    assert c.settings.auto is False and c.settings.ccli_licence == "12345"
+    assert hub.state()["slide"]["ref"] == "PSA.91.1-4"  # what reconnecting screens will get
+
+    old = json.loads(path.read_text())
+    old["saved_at"] = time.time() - 6 * 3600  # yesterday's service
+    path.write_text(json.dumps(old))
+    hub2 = DisplayHub()
+    c2 = ConsoleHub(hub2, _bible(tmp_path), log_dir=None, state_path=path)
+    assert "not restored" in state.restore(c2, path) and hub2.live is None and c2.settings.auto is False
+    path.write_text("{broken")
+    assert state.restore(ConsoleHub(DisplayHub(), _bible(tmp_path), log_dir=None), path) == "nothing to restore"
+
+
+def test_input_reopened_after_it_fails(tmp_path):
+    """A USB interface unplugged mid-service: the engine says so and keeps trying."""
+    import numpy as np
+
+    from projector.audio import Frame
+
+    async def go():
+        hub = DisplayHub()
+        console = ConsoleHub(hub, _bible(tmp_path), log_dir=None)
+        eng = Engine(console, _Rec(), asyncio.get_running_loop())
+        opened = []
+        statuses = []
+        orig = console.set_engine_status
+
+        async def spy(s):
+            statuses.append(s)
+            await orig(s)
+
+        console.set_engine_status = spy
+
+        def open_input():
+            opened.append(1)
+            if len(opened) == 1:
+                def broken():
+                    yield Frame(0.0, np.zeros(480, dtype=np.float32))
+                    raise OSError("device unplugged")
+                return broken()
+            eng.stop()
+            return iter([])
+
+        eng._stop.wait = lambda s: None  # don't really wait 3 s
+        eng.start(open_input)
+        for _ in range(100):
+            await asyncio.sleep(0.02)
+            if not eng.running:
+                break
+        await asyncio.sleep(0.05)
+        assert len(opened) == 2
+        assert any(s.startswith("input lost") for s in statuses) and statuses[-1] == "stopped"
+
+    asyncio.run(go())
+
+
+def test_supervisor_restarts_after_a_crash(monkeypatch):
+    from projector import runtime
+
+    codes = iter([1, 3, 0])
+    started = []
+
+    class P:
+        def __init__(self, cmd):
+            started.append(cmd)
+
+        def wait(self):
+            return next(codes)
+
+    monkeypatch.setattr(runtime.subprocess, "Popen", P)
+    monkeypatch.setattr(runtime, "setup_logging", lambda name="engine": None)
+    waits = []
+    assert runtime.supervise(["live", "--device", "X"], sleep=waits.append) == 0
+    assert len(started) == 3 and started[0][-3:] == ["live", "--device", "X"]
+    assert waits == [1, 2]
+    codes = iter([2] * 10)
+    assert runtime.supervise(["live"], max_restarts=3, sleep=lambda s: None) == 2

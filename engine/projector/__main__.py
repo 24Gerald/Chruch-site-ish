@@ -56,11 +56,20 @@ def main(argv: list[str] | None = None) -> int:
     rp = sub.add_parser("report", help="after-service report from the service log")
     rp.add_argument("logs", nargs="*")
     rp.add_argument("--ccli-csv", help="also write song usage (title, CCLI number, times shown) to this CSV, for CCLI reporting")
+    sub.add_parser("supervise", help="run 'live ...' or 'serve ...' and restart it if it crashes", add_help=False)
     sv = sub.add_parser("serve", help="console + display without listening (run slides by hand)")
     sv.add_argument("--host", default="127.0.0.1")
     sv.add_argument("--port", type=int, default=8765)
     sv.add_argument("--token", default="")
     sv.add_argument("--ccli-licence", default="", help="the church's CCLI licence number (shown on CCLI song slides)")
+    if argv is None:
+        import sys
+
+        argv = sys.argv[1:]
+    if argv and argv[0] == "supervise":
+        from projector.runtime import supervise
+
+        return supervise(argv[1:] or ["live"])
     args = ap.parse_args(argv)
     if args.cmd == "doctor":
         from projector.doctor import run
@@ -72,7 +81,11 @@ def main(argv: list[str] | None = None) -> int:
         return run(args.logs, args.ccli_csv)
     if args.cmd == "live" and args.record and not args.consent.strip():
         ap.error("--record needs --consent: say who agreed to being recorded (recordings are only used to test the engine)")
-    return asyncio.run(_live(args))
+    from projector.runtime import KeepAwake, setup_logging
+
+    print(f"log: {setup_logging()}", flush=True)
+    with KeepAwake():
+        return asyncio.run(_live(args))
 
 
 async def _live(args) -> int:
@@ -84,9 +97,12 @@ async def _live(args) -> int:
     from projector.display.server import make_app
     from projector.live import Engine
 
+    from projector import state
+
     bible = BibleStore.load_default()
     hub = DisplayHub()
-    console = ConsoleHub(hub, bible)
+    console = ConsoleHub(hub, bible, state_path=state.STATE_PATH)
+    print(state.restore(console), flush=True)
     if getattr(args, "translation", None):
         console.settings.translation = args.translation.upper()
     if getattr(args, "no_auto", False):
@@ -98,13 +114,16 @@ async def _live(args) -> int:
     await web.TCPSite(runner, args.host, args.port).start()
     print(f"console: http://{args.host}:{args.port}/console", flush=True)
     print(f"display: http://{args.host}:{args.port}/display   (lower third: /display?layout=lower-third)", flush=True)
+    rec = None
     try:
         if args.cmd == "serve":
             while True:
                 await asyncio.sleep(3600)
         record_dir = None
-        source = FileSource(args.file, realtime=True) if args.file else DeviceSource(args.device, channel=args.channel, host=args.host_api)
-        frames = source.frames()
+        if args.file:
+            frames = FileSource(args.file, realtime=True).frames()
+        else:  # a function, so the engine can reopen the input if it's unplugged
+            frames = lambda: DeviceSource(args.device, channel=args.channel, host=args.host_api).frames()  # noqa: E731
         if args.record:
             from datetime import datetime
 
@@ -113,7 +132,12 @@ async def _live(args) -> int:
             record_dir = REPO / "data" / "recordings" / datetime.now().strftime("%Y-%m-%d_%H%M")
             record_dir.mkdir(parents=True, exist_ok=True)
             (record_dir / "session.json").write_text(json.dumps({"consent": args.consent, "started": datetime.now().isoformat(timespec="seconds"), "device": args.device or args.file, "channel": args.channel, "model": args.model, "engine": args.engine}, indent=2), encoding="utf-8")
-            frames = WavRecorder(record_dir / "audio.wav").tee(frames)
+            rec = WavRecorder(record_dir / "audio.wav")
+            if callable(frames):
+                opener = frames
+                frames = lambda: rec.tee_open(opener())  # noqa: E731
+            else:
+                frames = rec.tee(frames)
             print(f"recording to {record_dir}", flush=True)
         from projector.bench.systems import make_suggester
 
@@ -132,6 +156,8 @@ async def _live(args) -> int:
     except (KeyboardInterrupt, asyncio.CancelledError):
         pass
     finally:
+        if rec is not None:
+            rec.close()
         await runner.cleanup()
     return 0
 

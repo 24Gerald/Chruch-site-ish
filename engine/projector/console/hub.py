@@ -73,7 +73,7 @@ class CommandError(ValueError):
 
 
 class ConsoleHub:
-    def __init__(self, display: DisplayHub, bible: BibleStore, log_dir: Path | None = LOG_DIR, queue_size: int = 30, songs: SongLibrary | None = None) -> None:
+    def __init__(self, display: DisplayHub, bible: BibleStore, log_dir: Path | None = LOG_DIR, queue_size: int = 30, songs: SongLibrary | None = None, state_path: Path | None = None) -> None:
         self.display = display
         self.bible = bible
         self.songs = songs if songs is not None else SongLibrary.load()
@@ -90,6 +90,7 @@ class ConsoleHub:
         self.engine_status = "not listening"
         self.preview_qid: int | None = None  # queue item shown in preview, if any
         self._tasks: set = set()
+        self.state_path = state_path  # crash recovery (projector.state); None = don't save
         display.listeners.append(self._on_display)
 
     # ------------------------------------------------------------ outgoing
@@ -125,10 +126,28 @@ class ConsoleHub:
         for ws in dead:
             self.clients.discard(ws)
 
+    def save_state(self) -> None:
+        if self.state_path is None:
+            return
+        from projector import state
+
+        d = self.display
+        try:
+            state.save(self.state_path, {
+                "live": d.live.to_dict() if d.live else None,
+                "preview": d.preview.to_dict() if d.preview else None,
+                "page": d.page, "blackout": d.blackout, "layout_themes": d.layout_themes,
+                "settings": asdict(self.settings),
+            })
+        except OSError:
+            pass  # a full disk must not stop the service
+
     def _on_display(self, msg: dict) -> None:
         """Display hub listener (runs synchronously, so the log keeps the true order of events).
         Keeps consoles in step with the screens and writes the service log."""
         kind = msg.get("type")
+        if kind in ("show", "clear", "blackout", "page", "preview", "theme"):
+            self.save_state()
         if kind in ("show", "clear", "blackout", "page"):
             self._spawn(self.send_all({"type": "live", **self._live()}))
         if kind == "preview":
@@ -225,6 +244,10 @@ class ConsoleHub:
         await self.send_all({"type": "level", **self.level})
 
     async def set_engine_status(self, status: str) -> None:
+        if status != self.engine_status:
+            import logging
+
+            logging.getLogger("projector.engine").info("status: %s", status)
         self.engine_status = status
         await self.send_all({"type": "engine", "status": status})
 
@@ -373,6 +396,7 @@ async def _settings(h: ConsoleHub, m: dict):
             raise CommandError(f"{code} isn't installed")
         h.settings.translation = code
     await h.send_all({"type": "settings", **asdict(h.settings)})
+    h.save_state()
     return asdict(h.settings)
 
 

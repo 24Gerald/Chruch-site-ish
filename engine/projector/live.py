@@ -54,7 +54,9 @@ class Engine:
         self.hub.listeners.append(self._on_display)
 
     # ------------------------------------------------------------ recognition thread
-    def start(self, frames: Iterable[Frame]) -> None:
+    def start(self, frames) -> None:
+        """``frames``: frames to process, or a function returning them (a live input), which is
+        called again to reopen the input if it fails (USB interface unplugged, driver reset)."""
         self._thread = threading.Thread(target=self._run, args=(frames,), daemon=True, name="recognition")
         self._thread.start()
 
@@ -68,15 +70,31 @@ class Engine:
     def _call(self, coro) -> None:
         asyncio.run_coroutine_threadsafe(coro, self.loop)
 
-    def _run(self, frames: Iterable[Frame]) -> None:
+    def _run(self, frames) -> None:
+        import logging
+
+        log = logging.getLogger("projector.engine")
         self._wall0_ns = time.perf_counter_ns()
-        self._call(self.console.set_engine_status("listening"))
-        try:
-            for _ in self.pipeline.run(self._metered(frames)):
-                pass
-        except Exception as exc:  # input unplugged, model error...: tell the operator, keep the screens
-            self._call(self.console.set_engine_status(f"stopped: {exc}"))
-            return
+        reopen = callable(frames)
+        attempt = 0
+        while not self._stop.is_set():
+            try:
+                source = frames() if reopen else frames
+                self._call(self.console.set_engine_status("listening"))
+                attempt = 0
+                for _ in self.pipeline.run(self._metered(source)):
+                    pass
+                if not reopen:
+                    break  # a recording: finished
+            except Exception as exc:  # input unplugged, driver error...: tell the operator, keep the screens
+                log.warning("input stopped: %s", exc)
+                if not reopen:
+                    self._call(self.console.set_engine_status(f"stopped: {exc}"))
+                    return
+                attempt += 1
+                wait = min(3 * attempt, 15)
+                self._call(self.console.set_engine_status(f"input lost ({exc.__class__.__name__}): retrying in {wait} s"))
+                self._stop.wait(wait)
         self._call(self.console.set_engine_status("stopped"))
 
     def _metered(self, frames: Iterable[Frame]):
