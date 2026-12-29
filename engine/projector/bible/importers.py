@@ -84,7 +84,9 @@ def _clean_usfm(text: str) -> str:
     text = _WORD_ATTR.sub(r"\1", text)
     text = _ANY_MARKER.sub(" ", text)
     text = text.replace("¶", " ")
-    return " ".join(text.split())
+    text = " ".join(text.split())
+    # Removing a character marker can leave "LORD ," (from "\\nd LORD\\nd* ,"): close the gap.
+    return re.sub(r"\s+([,.;:!?’”)\]])", r"\1", text)
 
 
 def parse_usfm(source: str, report: ImportReport) -> Iterator[Verse]:

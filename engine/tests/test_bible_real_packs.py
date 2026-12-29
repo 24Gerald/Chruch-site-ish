@@ -4,6 +4,7 @@ import time
 
 import pytest
 
+from projector.bible.pack import read_verses
 from projector.bible.refs import Ref
 from projector.bible.store import DEFAULT_ROOTS, BibleStore
 
@@ -27,6 +28,14 @@ def test_well_known_verses(code):
     assert store.get("PSA.23", code).verses[-1][1] == 6
     assert len(store.get("PSA.119", code).verses) == 176
     assert store.get("REV.22.21", code).found
+
+
+@pytest.mark.parametrize("code", SHIPPED)
+def test_no_stray_spaces_before_punctuation(code):
+    import re
+
+    bad = [f"{b}.{c}.{v}" for b, c, v, t in read_verses(DEFAULT_ROOTS[0] / code) if re.search(r"\s[,.;:!?]", t)]
+    assert not bad, bad[:5]
 
 
 def test_modern_omissions_reported_not_crashing():

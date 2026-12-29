@@ -1,0 +1,3 @@
+{"name": "modern", "label": "Modern (gradient, sans-serif)", "background": "linear-gradient(160deg, #10203a 0%, #2b1840 100%)",
+ "color": "#ffffff", "font_family": "'Segoe UI', 'Helvetica Neue', Arial, sans-serif", "text_align": "left",
+ "reference_position": "top", "reference_color": "#9ec5ff", "padding_vh": 8.0}

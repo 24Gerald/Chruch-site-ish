@@ -18,3 +18,4 @@ bench-results/
 # Bible downloads (re-fetchable) and licensed packs (never committed)
 data/bibles/.downloads/
 data/bibles-licensed/
+display/screenshots/

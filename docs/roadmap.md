@@ -13,7 +13,10 @@
 - [x] **3 Reference detection**: parser, chapter context, partial-transcript debounce, confidence / auto rules
   - see docs/detection.md; 11/11 on transcripts, 21/22 on synthetic speech
   - [ ] Tune thresholds on real recordings (what share of calls can safely auto-project)
-- [ ] **4 Display + OBS**: themes, fullscreen / lower-third, auto-size and paginate, obs-websocket, fallbacks
+- [x] **4 Display + OBS**: themes, fullscreen / lower-third, auto-size and paginate, obs-websocket, fallbacks
+  - see docs/display.md; live end to end: speech -> screen ~1.6 s on the dev container (display part ~15 ms)
+  - [ ] Test with real OBS on the church PC (tested here against a fake obs-websocket server)
+  - [ ] Run the browser check (display/tests/smoke.mjs) in CI
 - [ ] **5 Operator console**: transcript, queue, preview / live, hotkeys, manual search, translation switch, blackout, undo, service log
 - **Milestone A**: Bible MVP in a real service
 - [ ] **6 Song library**: schema, importers (OpenLP, EasyWorship, ProPresenter, plain text), CCLI SongSelect, license tracking

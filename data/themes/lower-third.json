@@ -1,0 +1,4 @@
+{"name": "lower-third", "label": "Lower third (livestream overlay)", "background": "transparent",
+ "font_family": "'Segoe UI', 'Helvetica Neue', Arial, sans-serif", "font_size_vh": 4.2, "min_font_vh": 3.0, "max_font_vh": 5.0,
+ "band": "rgba(10, 12, 20, 0.82)", "band_height_vh": 28, "padding_vh": 2.5, "text_align": "left",
+ "reference_position": "top", "reference_size_vh": 3.0, "text_shadow": "none", "fade_ms": 200}

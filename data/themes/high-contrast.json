@@ -1,0 +1,3 @@
+{"name": "high-contrast", "label": "High contrast (LED walls, bright rooms)", "background": "#000000", "color": "#ffe14d",
+ "font_family": "'Segoe UI', Arial, Helvetica, sans-serif", "font_size_vh": 8.0, "max_font_vh": 11.0,
+ "text_shadow": "none", "reference_color": "#ffffff", "verse_numbers": false}

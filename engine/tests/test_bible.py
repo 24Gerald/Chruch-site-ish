@@ -106,6 +106,12 @@ def test_usfm_strips_notes_tags_and_headings():
     assert rep.joined == ["JHN.3.19"]
 
 
+def test_usfm_no_space_before_punctuation_after_markers():
+    rep = ImportReport()
+    src = "\\id PSA\n\\c 91\n\\v 2 I will say of the \\nd LORD\\nd* , He is my refuge.\n"
+    assert list(parse_usfm(src, rep))[0][3] == "I will say of the LORD, He is my refuge."
+
+
 def test_usfm_skips_apocrypha():
     rep = ImportReport()
     assert list(parse_usfm("\\id TOB\n\\c 1\n\\v 1 x", rep)) == []

@@ -10,11 +10,13 @@ requires-python = ">=3.11"
 dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "aiohttp>=3.9"]
 # local speech recognition (Whisper) + the Silero VAD model it bundles
 asr = ["faster-whisper>=1.1", "scipy>=1.11"]
 # live sound-card / mixer input
 audio = ["sounddevice>=0.4"]
+# local web server for the display page, control API and OBS control
+server = ["aiohttp>=3.9"]
 # optional cloud recognition (Deepgram)
 cloud = ["websockets>=12"]
 

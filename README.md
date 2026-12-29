@@ -28,8 +28,11 @@ python -m pytest                                  # unit tests
 python -m projector.bench validate                # check the corpus
 python -m projector.bench run --system parser --asr-delay-ms 300
 
-# speech recognition (see docs/asr.md)
-python -m pip install -e ".[asr,audio]"
+# listen, detect and put verses on screen (docs/display.md)
+python -m pip install -e ".[asr,audio,server]"
+python -m projector live --file sermon.wav        # then open http://127.0.0.1:8765/display
+
+# speech recognition only (see docs/asr.md)
 python -m projector.asr transcribe sermon.wav
 ```
 
@@ -37,4 +40,4 @@ python -m projector.asr transcribe sermon.wav
 
 ## Status
 
-Phases 0–3 done (foundations, Bible data, audio + speech recognition, verse detection) — see [docs/roadmap.md](docs/roadmap.md).
+Phases 0–4 done (foundations, Bible data, audio + speech recognition, verse detection, display + OBS) — see [docs/roadmap.md](docs/roadmap.md).

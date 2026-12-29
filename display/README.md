@@ -1,3 +1,3 @@
-# Display page (Phase 4)
+# Display page
 
-A plain web page that shows what the engine sends it over a local WebSocket (target under 50 ms). Use it as an OBS Browser Source, a vMix or ProPresenter web element, or fullscreen on a second monitor. Themes, fullscreen and lower-third layouts, auto-sizing and pagination.
+`index.html`, `display.css`, `display.js`: the page shown on the screen / in OBS, served by the engine at `/display`. No build step, no internet fonts. See [docs/display.md](../docs/display.md) for setup, themes, OBS and the browser check in `tests/smoke.mjs`.
