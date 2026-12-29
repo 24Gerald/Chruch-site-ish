@@ -48,3 +48,11 @@ def test_cli(tmp_path, capsys):
     assert main(["run", "--system", "naive", "--json", str(out)]) == 0
     assert json.loads(out.read_text())["system"] == "naive"
     assert "verse" in capsys.readouterr().out
+
+
+def test_parser_quality_gate():
+    """The reference detector must not get worse on the sample sermons (transcript mode)."""
+    rep = run_benchmark(load_corpus(DEFAULT_CORPUS, kind="sermon"), "parser", asr_delay_ms=300)
+    v = rep["by_type"]["verse"]
+    assert v["recall"] == 1.0 and v["precision"] == 1.0, rep["misses"] + rep["false_alarms"]
+    assert v["wrong_auto"] == 0 and v["unsafe_auto"] == 0 and v["wrong_translation"] == 0

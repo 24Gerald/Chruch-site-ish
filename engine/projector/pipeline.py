@@ -50,6 +50,7 @@ class Pipeline:
         simulate: bool = True,
         on_update: Callable[[TranscriptUpdate], None] | None = None,
         end_silence_s: float = 0.6,
+        fixed_decode_s: float | None = None,
     ) -> None:
         self.recognizer = recognizer
         self.gate = SpeechGate(vad or default_vad(), end_silence_s=end_silence_s)
@@ -57,6 +58,7 @@ class Pipeline:
         self.corrector = corrector
         self.simulate = simulate
         self.on_update = on_update
+        self.fixed_decode_s = fixed_decode_s  # replay only: pretend every decode took this long
         self.stats = PipelineStats()
         self._n = 0
 
@@ -93,7 +95,7 @@ class Pipeline:
     def _call(self, fn, *args) -> tuple[list[TranscriptUpdate], float]:
         t0 = time.perf_counter()
         out = fn(*args)
-        dt = time.perf_counter() - t0 if out else 0.0
+        dt = (self.fixed_decode_s if self.fixed_decode_s is not None else time.perf_counter() - t0) if out else 0.0
         self.stats.decode_s += time.perf_counter() - t0
         return out, dt
 

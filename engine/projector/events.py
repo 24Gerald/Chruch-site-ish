@@ -48,6 +48,7 @@ class TranscriptSegment:
     text: str
     final: bool = True
     available_at: float | None = None  # stream time the recogniser delivered it (audio runs)
+    end_of_speech: bool = False  # the speaker paused after this
 
 
 @dataclass

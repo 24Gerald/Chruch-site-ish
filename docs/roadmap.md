@@ -10,7 +10,9 @@
   - [ ] Test live input on the church PC and mixer (not possible in the cloud container)
   - [ ] Test the Deepgram adapter against the real service (needs an API key)
   - [ ] Record and label Nigerian-English sermon clips, then pick the default model
-- [ ] **3 Reference detection**: parser, chapter context, partial-transcript debounce, confidence / auto rules
+- [x] **3 Reference detection**: parser, chapter context, partial-transcript debounce, confidence / auto rules
+  - see docs/detection.md; 11/11 on transcripts, 21/22 on synthetic speech
+  - [ ] Tune thresholds on real recordings (what share of calls can safely auto-project)
 - [ ] **4 Display + OBS**: themes, fullscreen / lower-third, auto-size and paginate, obs-websocket, fallbacks
 - [ ] **5 Operator console**: transcript, queue, preview / live, hotkeys, manual search, translation switch, blackout, undo, service log
 - **Milestone A**: Bible MVP in a real service

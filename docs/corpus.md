@@ -37,6 +37,6 @@ One JSON file per clip, named `*.item.json`, anywhere under `corpus/`:
 
 ## Scoring
 
-A label is matched by an event of the same type and reference, emitted from 1 s before to 5 s after the label (`--window-s`). Reported per type: precision, recall, F1, latency p50/p90, and the safety counters `wrong_auto` (wrong thing went on screen by itself — the most important number to keep at 0), `unsafe_auto`, `missed_auto` and `wrong_translation`.
+A label is matched by an event of the same type and reference, emitted from 2.5 s before to 5 s after the label (labels from synthetic audio are only estimated within the sentence) (`--window-s`). Reported per type: precision, recall, F1, latency p50/p90, and the safety counters `wrong_auto` (wrong thing went on screen by itself — the most important number to keep at 0), `unsafe_auto`, `missed_auto` and `wrong_translation`.
 
 The two items in `corpus/samples/` are synthetic and exist to exercise the harness. Replace them with real labeled clips as soon as possible.

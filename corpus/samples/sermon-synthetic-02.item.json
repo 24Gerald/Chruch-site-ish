@@ -1,0 +1,29 @@
+{
+  "id": "sermon-synthetic-02",
+  "kind": "sermon",
+  "source": "synthetic: written by hand with phrasings common in Nigerian churches and ordinary-speech traps that must NOT trigger",
+  "consent": "synthetic",
+  "audio": null,
+  "tags": {"accent": "n/a", "style": "nigerian-pentecostal"},
+  "transcript": [
+    {"t0": 0.0,  "t1": 5.0,  "text": "Praise the Lord! Let us open our Bibles to the book of Isaiah chapter 53 verse 5."},
+    {"t0": 5.2,  "t1": 10.0, "text": "But he was wounded for our transgressions, he was bruised for our iniquities."},
+    {"t0": 10.2, "t1": 14.0, "text": "Mark my words, I gave that brother 5 thousand naira last week."},
+    {"t0": 14.2, "t1": 19.0, "text": "Somebody read Jeremiah 29 verse 11 for me, in the NIV."},
+    {"t0": 19.2, "t1": 24.0, "text": "For I know the plans I have for you, declares the Lord."},
+    {"t0": 24.2, "t1": 30.0, "text": "Shall we stand for the reading of the word, Psalm 91 from verse 1 to verse 4."},
+    {"t0": 30.2, "t1": 34.0, "text": "He that dwelleth in the secret place of the most High."},
+    {"t0": 34.2, "t1": 37.0, "text": "Go to the next verse."},
+    {"t0": 37.2, "t1": 41.0, "text": "John and Mary will lead us in the second verse of the song."},
+    {"t0": 41.2, "t1": 46.0, "text": "Let me take you to Philippians four thirteen. I can do all things."},
+    {"t0": 46.2, "t1": 50.0, "text": "And Hebrews 11:6 says without faith it is impossible to please him."}
+  ],
+  "events": [
+    {"t": 5.0,  "type": "verse", "ref": "ISA.53.5",   "expect": "auto",  "note": "'the book of' lead-in"},
+    {"t": 16.6, "type": "verse", "ref": "JER.29.11",  "expect": "auto",  "note": "translation named after the reference", "translation": "NIV"},
+    {"t": 30.0, "type": "verse", "ref": "PSA.91.1-4", "expect": "auto",  "note": "'from verse 1 to verse 4'"},
+    {"t": 37.0, "type": "verse", "ref": "PSA.91.5",   "expect": "queue", "note": "'the next verse' after a range ends at 4"},
+    {"t": 44.0, "type": "verse", "ref": "PHP.4.13",   "expect": "auto",  "note": "number words, no separator"},
+    {"t": 47.5, "type": "verse", "ref": "HEB.11.6",   "expect": "auto",  "note": "reference mid-sentence"}
+  ]
+}

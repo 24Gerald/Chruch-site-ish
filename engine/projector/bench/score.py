@@ -10,6 +10,10 @@ Besides precision/recall/latency we count the mistakes that matter on a Sunday:
 * ``unsafe_auto`` - a suggestion-only label was auto-projected (breaks the "never auto-project" rule)
 * ``missed_auto`` - right answer, but it waited for a click when the label said auto was fine
 * ``wrong_translation`` - right verse, but not the translation the preacher asked for
+* ``revisions`` - a pick was later corrected on screen ("John 3:16" -> "John 3:16-18")
+
+An event with ``meta["replaces"]`` revises the latest earlier event with that reference: the
+pair counts once, with the revised reference / translation and the time of the first showing.
 """
 
 from __future__ import annotations
@@ -34,10 +38,10 @@ def match_item(
     labels: list[Label],
     detected: list[DetectedEvent],
     window_s: float = 5.0,
-    early_s: float = 1.0,
+    early_s: float = 2.5,
 ) -> ItemScore:
     score = ItemScore(item_id)
-    pool = sorted(detected, key=lambda e: e.t)
+    pool = collapse_revisions(detected)
     used = [False] * len(pool)
     for lb in sorted(labels, key=lambda x: x.t):
         hit = None
@@ -54,6 +58,20 @@ def match_item(
             score.tp.append((lb, pool[hit]))
     score.fp = [ev for i, ev in enumerate(pool) if not used[i]]
     return score
+
+
+def collapse_revisions(detected: list[DetectedEvent]) -> list[DetectedEvent]:
+    out: list[DetectedEvent] = []
+    for ev in sorted(detected, key=lambda e: e.t):
+        old = ev.meta.get("replaces") if ev.meta else None
+        target = next((o for o in reversed(out) if o.ref == old), None) if old else None
+        if target is None:
+            out.append(ev)
+            continue
+        revised = DetectedEvent(target.t, ev.type, ev.ref, ev.mode, ev.confidence, ev.translation, dict(ev.meta))
+        revised.meta["revisions"] = int(target.meta.get("revisions", 0)) + (1 if ev.ref != target.ref else 0)
+        out[out.index(target)] = revised
+    return out
 
 
 def _ratio(a: int, b: int) -> float | None:
@@ -91,6 +109,7 @@ def aggregate(scores: list[ItemScore]) -> dict[str, object]:
             "wrong_auto": sum(1 for ev in fp if ev.mode == "auto"),
             "unsafe_auto": sum(1 for lb, ev in tp if lb.expect == "suggest" and ev.mode == "auto"),
             "missed_auto": sum(1 for lb, ev in tp if lb.expect == "auto" and ev.mode != "auto"),
+            "revisions": sum(int(ev.meta.get("revisions", 0)) for _, ev in tp) + sum(int(ev.meta.get("revisions", 0)) for ev in fp),
             "wrong_translation": sum(
                 1 for lb, ev in tp if lb.translation and ev.translation and lb.translation != ev.translation
             ),

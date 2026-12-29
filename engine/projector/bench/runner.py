@@ -50,20 +50,26 @@ def run_item(
     return out
 
 
-def transcribe_item(item: CorpusItem, make_recognizer: Callable[[], object]) -> tuple[CorpusItem, dict[str, object]]:
+def transcribe_item(item: CorpusItem, make_recognizer: Callable[[], object], fixed_decode_s: float | None = None) -> tuple[CorpusItem, dict[str, object]]:
     """Run the item's audio through VAD + ASR; return a copy whose transcript is what ASR heard."""
     from projector.asr.biasing import BookNameCorrector
     from projector.asr.wer import wer
     from projector.audio import FileSource
     from projector.pipeline import Pipeline
 
-    pipe = Pipeline(make_recognizer(), corrector=BookNameCorrector(), simulate=True)  # type: ignore[arg-type]
+    rec = make_recognizer()
+    if fixed_decode_s is not None and hasattr(rec, "fixed_step_s"):
+        rec.fixed_step_s = max(rec.step_s, 1.2 * fixed_decode_s)  # type: ignore[attr-defined]
+    pipe = Pipeline(rec, corrector=BookNameCorrector(), simulate=True, fixed_decode_s=fixed_decode_s)  # type: ignore[arg-type]
     segs = []
     for u in pipe.run(FileSource(item.audio).frames()):  # type: ignore[arg-type]
-        if u.kind == "final" and u.words:
-            segs.append(TranscriptSegment(u.t0, u.t1, str(u.meta.get("corrected_text") or u.text), True, u.emitted_at))
+        if u.kind == "final" and not u.words:
+            continue
+        text = str(u.meta.get("corrected_text") or u.text)
+        segs.append(TranscriptSegment(u.t0, u.t1, text, u.kind == "final", u.emitted_at, bool(u.meta.get("end_of_speech"))))
     reference = " ".join(s.text for s in item.transcript)
-    w, errs, n = wer(reference, " ".join(s.text for s in segs))
+    heard = " ".join(s.text for s in segs if s.final)
+    w, errs, n = wer(reference, heard)
     lat = pipe.recorder.summary(kind="asr")["stages_ms"]
     info = {
         "item": item.id,
@@ -73,7 +79,7 @@ def transcribe_item(item: CorpusItem, make_recognizer: Callable[[], object]) -> 
         "words": n,
         "rtf": round(pipe.stats.realtime_factor, 3),
         "final_latency_ms": lat.get("asr_final", {}),
-        "heard": " ".join(s.text for s in segs),
+        "heard": heard,
     }
     return replace(item, transcript=segs), info
 
@@ -84,6 +90,7 @@ def run_benchmark(
     asr_delay_ms: float = 0.0,
     window_s: float = 5.0,
     make_recognizer: Callable[[], object] | None = None,
+    fixed_decode_s: float | None = None,
 ) -> dict[str, object]:
     """Score ``system`` on the corpus.
 
@@ -100,7 +107,7 @@ def run_benchmark(
             if not item.audio or not item.audio.exists():
                 skipped.append(item.id)
                 continue
-            item, info = transcribe_item(item, make_recognizer)
+            item, info = transcribe_item(item, make_recognizer, fixed_decode_s)
             asr_rows.append(info)
         elif item.derived_from:
             continue

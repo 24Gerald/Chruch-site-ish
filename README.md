@@ -26,15 +26,15 @@ cd engine
 python -m pip install -e ".[dev]"
 python -m pytest                                  # unit tests
 python -m projector.bench validate                # check the corpus
-python -m projector.bench run --system naive --asr-delay-ms 300
+python -m projector.bench run --system parser --asr-delay-ms 300
 
 # speech recognition (see docs/asr.md)
 python -m pip install -e ".[asr,audio]"
 python -m projector.asr transcribe sermon.wav
 ```
 
-`naive` is a deliberately weak placeholder detector so the scoreboard has a baseline; the Phase 3 parser must beat it.
+`parser` is the real reference detector (docs/detection.md); `naive` is a deliberately weak baseline kept for comparison.
 
 ## Status
 
-Phases 0–2 done (foundations, Bible data, audio + speech recognition) — see [docs/roadmap.md](docs/roadmap.md).
+Phases 0–3 done (foundations, Bible data, audio + speech recognition, verse detection) — see [docs/roadmap.md](docs/roadmap.md).

@@ -35,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--audio", action="store_true", help="use the items' audio through real ASR instead of their transcripts")
     r.add_argument("--engine", default="whisper", choices=["whisper", "deepgram"])
     r.add_argument("--model", default="base.en")
+    r.add_argument("--fixed-decode-ms", type=float, help="audio runs: assume every decode takes this long, so runs are repeatable")
 
     sy = sub.add_parser("synth", help="make synthetic speech audio for the corpus items with espeak-ng (for testing only)")
     sy.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS)
@@ -78,7 +79,8 @@ def main(argv: list[str] | None = None) -> int:
                 _shared.append(rec.backend)
             return rec
 
-    report = run_benchmark(items, args.system, args.asr_delay_ms, args.window_s, make_recognizer=make)
+    fixed = args.fixed_decode_ms / 1000 if getattr(args, "fixed_decode_ms", None) else None
+    report = run_benchmark(items, args.system, args.asr_delay_ms, args.window_s, make_recognizer=make, fixed_decode_s=fixed)
     print(format_report(report))
     if args.json:
         args.json.write_text(json.dumps(report, indent=2), encoding="utf-8")

@@ -85,6 +85,7 @@ class LocalAgreementStreamer:
         prompt: str | None = None,
         hotwords: str | None = None,
         context_chars: int = 200,
+        fixed_step_s: float | None = None,
     ) -> None:
         self.backend = backend
         self.step_s = step_s
@@ -93,6 +94,7 @@ class LocalAgreementStreamer:
         self.bias_prompt = prompt
         self.hotwords = hotwords
         self.context_chars = context_chars
+        self.fixed_step_s = fixed_step_s  # benchmarks: same step every time, for repeatable runs
         self.committed: list[Word] = []
         self.effective_step_s = step_s
         self._reset_buffer(0.0)
@@ -120,9 +122,24 @@ class LocalAgreementStreamer:
         t0 = time.perf_counter()
         words = self.backend.transcribe(self.buffer, prompt=self._prompt(), hotwords=self.hotwords)
         ms = (time.perf_counter() - t0) * 1000
-        self.effective_step_s = max(self.step_s, 1.2 * ms / 1000)
+        self.effective_step_s = self.fixed_step_s or max(self.step_s, 1.2 * ms / 1000)
         hyp = strip_loops([Word(w.start + self.buffer_t0, w.end + self.buffer_t0, w.text, w.prob) for w in words])
+        if not self.in_buffer:
+            hyp = hyp[self._echo_len(hyp) :]
         return hyp[align_committed(self.in_buffer, hyp) :], ms
+
+    def _echo_len(self, hyp: list[Word]) -> int:
+        """Whisper sometimes starts a new stretch of speech by repeating the end of its prompt
+        ("...verse 11." then "verse 11 for I know"). Drop a start that copies the last words said."""
+        tail = [w.norm for w in self.committed[-12:] if w.norm]
+        h = [w.norm for w in hyp]
+        best = 0
+        for n in range(min(len(h), len(tail)), 0, -1):
+            chunk = h[:n]
+            if any(tail[i : i + n] == chunk for i in range(len(tail) - n + 1)) and (n >= 2 or tail[-1:] == chunk):
+                best = n
+                break
+        return best
 
     def _commit(self, words: list[Word]) -> None:
         self.committed.extend(words)

@@ -93,7 +93,8 @@ def load_item(path: Path, root: Path | None = None) -> CorpusItem:
         id=d["id"],
         kind=d["kind"],
         path=path,
-        transcript=[TranscriptSegment(float(s["t0"]), float(s["t1"]), s["text"]) for s in d["transcript"]],
+        # Hand transcripts are sentence by sentence: treat each as followed by a pause.
+        transcript=[TranscriptSegment(float(s["t0"]), float(s["t1"]), s["text"], end_of_speech=True) for s in d["transcript"]],
         labels=sorted(
             (
                 Label(

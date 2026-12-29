@@ -72,6 +72,8 @@ class NaiveRegexDetector:
         self.buf = ""
 
     def feed(self, segment: TranscriptSegment) -> list[DetectedEvent]:
+        if not segment.final:
+            return []
         old_len = len(self.buf)
         self.buf = (self.buf + " " + segment.text.strip()).strip()
         out = []
@@ -85,7 +87,14 @@ class NaiveRegexDetector:
         return out
 
 
+def _parser() -> Detector:
+    from projector.detect.detector import ReferenceDetector
+
+    return ReferenceDetector()
+
+
 SYSTEMS: dict[str, Callable[[], Detector]] = {
     "null": NullDetector,
     "naive": NaiveRegexDetector,
+    "parser": _parser,  # Phase 3 reference detector
 }
