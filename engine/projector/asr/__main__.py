@@ -4,6 +4,7 @@
     python -m projector.asr transcribe sermon.wav [--model small.en] [--engine deepgram] [--partials]
     python -m projector.asr live --device "X32" --channel 0 [--model base.en]
     python -m projector.asr bench clip.wav --models tiny.en,base.en,small.en [--ref transcript.txt]
+    python -m projector.asr download base.en small.en     # keep models in data/models for offline use
 """
 
 from __future__ import annotations
@@ -89,10 +90,22 @@ def cmd_bench(args) -> int:
     return 0
 
 
+def cmd_download(args) -> int:
+    from projector.asr.whisper import download
+
+    for name in args.models:
+        print(f"downloading {name} ...", flush=True)
+        print(f"  saved in {download(name)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m projector.asr")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("devices").set_defaults(fn=cmd_devices)
+    p = sub.add_parser("download", help="save Whisper models in data/models for offline use")
+    p.add_argument("models", nargs="+")
+    p.set_defaults(fn=cmd_download)
 
     def common(p):
         p.add_argument("--engine", default="whisper", choices=["whisper", "deepgram"])

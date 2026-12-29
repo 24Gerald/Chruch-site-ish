@@ -8,6 +8,9 @@ Open http://127.0.0.1:8765/display on the screen (or in OBS). Confident verse ca
 by themselves; the rest wait in the operator console's queue: http://127.0.0.1:8765/console
 
     python -m projector serve                                    # console + display, no listening
+    python -m projector doctor [--mic "X32" --channel 0]         # pre-service health check
+    python -m projector report [data/logs/service-....jsonl]     # after-service report
+    add --record --consent "who agreed" to live to keep the audio for the test corpus
 """
 
 from __future__ import annotations
@@ -15,18 +18,25 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+from pathlib import Path
 
 from aiohttp import web
+
+
+REPO = Path(__file__).resolve().parents[2]
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m projector")
     sub = ap.add_subparsers(dest="cmd", required=True)
     lv = sub.add_parser("live")
-    src = lv.add_mutually_exclusive_group(required=True)
-    src.add_argument("--device", help="input device index or part of its name")
+    src = lv.add_mutually_exclusive_group()
+    src.add_argument("--device", help="input device index or part of its name (default: the Windows default input)")
     src.add_argument("--file", help="audio file, replayed at real speed")
-    lv.add_argument("--channel", type=int)
+    lv.add_argument("--channel", type=int, help="0-based input channel on a multi-channel interface")
+    lv.add_argument("--host-api", help="Windows driver type to prefer for --device: WASAPI, MME, WDM-KS")
+    lv.add_argument("--record", action="store_true", help="save the audio, transcript and detections in data/recordings/ (needs --consent)")
+    lv.add_argument("--consent", default="", help="who agreed to being recorded, e.g. 'Pastor A, Pastor B, 2027-01-10'")
     lv.add_argument("--engine", default="whisper", choices=["whisper", "deepgram"])
     lv.add_argument("--model", default="base.en")
     lv.add_argument("--no-auto", action="store_true", help="never put anything on screen by itself; queue everything")
@@ -35,11 +45,30 @@ def main(argv: list[str] | None = None) -> int:
     lv.add_argument("--port", type=int, default=8765)
     lv.add_argument("--token", default="")
     lv.add_argument("--stay", action="store_true", help="with --file: keep the console open after the recording ends")
+    dc = sub.add_parser("doctor", help="check this PC before a service")
+    dc.add_argument("--mic", help="also test this input for 10 s (index or part of the name)")
+    dc.add_argument("--channel", type=int)
+    dc.add_argument("--host-api", help="Windows driver type to prefer: WASAPI, MME, WDM-KS")
+    dc.add_argument("--seconds", type=float, default=10.0)
+    dc.add_argument("--port", type=int, default=8765)
+    dc.add_argument("--quick", action="store_true", help="skip the speed test")
+    rp = sub.add_parser("report", help="after-service report from the service log")
+    rp.add_argument("logs", nargs="*")
     sv = sub.add_parser("serve", help="console + display without listening (run slides by hand)")
     sv.add_argument("--host", default="127.0.0.1")
     sv.add_argument("--port", type=int, default=8765)
     sv.add_argument("--token", default="")
     args = ap.parse_args(argv)
+    if args.cmd == "doctor":
+        from projector.doctor import run
+
+        return run(args)
+    if args.cmd == "report":
+        from projector.report import run
+
+        return run(args.logs)
+    if args.cmd == "live" and args.record and not args.consent.strip():
+        ap.error("--record needs --consent: say who agreed to being recorded (recordings are only used to test the engine)")
     return asyncio.run(_live(args))
 
 
@@ -69,9 +98,21 @@ async def _live(args) -> int:
         if args.cmd == "serve":
             while True:
                 await asyncio.sleep(3600)
-        engine = Engine(console, make_recognizer(args.engine, args.model), asyncio.get_running_loop())
-        source = FileSource(args.file, realtime=True) if args.file else DeviceSource(args.device, channel=args.channel)
-        engine.start(source.frames())
+        record_dir = None
+        source = FileSource(args.file, realtime=True) if args.file else DeviceSource(args.device, channel=args.channel, host=args.host_api)
+        frames = source.frames()
+        if args.record:
+            from datetime import datetime
+
+            from projector.audio import WavRecorder
+
+            record_dir = REPO / "data" / "recordings" / datetime.now().strftime("%Y-%m-%d_%H%M")
+            record_dir.mkdir(parents=True, exist_ok=True)
+            (record_dir / "session.json").write_text(json.dumps({"consent": args.consent, "started": datetime.now().isoformat(timespec="seconds"), "device": args.device or args.file, "channel": args.channel, "model": args.model, "engine": args.engine}, indent=2), encoding="utf-8")
+            frames = WavRecorder(record_dir / "audio.wav").tee(frames)
+            print(f"recording to {record_dir}", flush=True)
+        engine = Engine(console, make_recognizer(args.engine, args.model), asyncio.get_running_loop(), record_dir=record_dir)
+        engine.start(frames)
         while engine.running:
             await asyncio.sleep(0.5)
         if args.file:

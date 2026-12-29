@@ -19,8 +19,9 @@
   - [ ] Run the browser check (display/tests/smoke.mjs) in CI
 - [x] **5 Operator console**: transcript, queue, preview / live, hotkeys, manual search, translation switch, blackout, undo, service log
   - see docs/console.md
-- **Milestone A**: Bible MVP in a real service  ← next
-  - [ ] Install on the church PC (Python + `pip install -e ".[asr,audio,server]"`; Windows installer is Phase 9)
+- **Milestone A**: Bible MVP in a real service  ← next (guide: docs/church-trial.md, checklist: docs/sunday-checklist.md)
+  - [x] Trial kit: Windows scripts (scripts/windows), health check (`projector doctor`), offline models, after-service report, recording with consent + draft corpus items
+  - [ ] Install on the church PC (scripts/windows/1 - setup (once).bat; a proper installer is Phase 9)
   - [ ] Mixer feed into the PC; check `python -m projector.asr devices` and the level meter
   - [ ] First services with auto-projection off; operator uses the queue
   - [ ] Record (with consent) and label clips; tune thresholds from the service logs

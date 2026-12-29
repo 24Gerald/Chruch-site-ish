@@ -116,12 +116,25 @@ def load_item(path: Path, root: Path | None = None) -> CorpusItem:
     )
 
 
+DRAFTS: list[Path] = []  # items skipped because a person hasn't checked them yet
+
+
 def load_corpus(root: str | Path, kind: str | None = None) -> list[CorpusItem]:
+    """Every checked item under ``root``. Items marked ``"draft": true`` (made by
+    ``python -m projector.bench draft``) are skipped until someone has corrected them."""
     root = Path(root)
     items: list[CorpusItem] = []
     errors: list[str] = []
     seen: set[str] = set()
+    DRAFTS.clear()
     for path in sorted(root.glob(ITEM_GLOB)):
+        try:
+            if json.loads(path.read_text(encoding="utf-8")).get("draft"):
+                DRAFTS.append(path)
+                continue
+        except json.JSONDecodeError as exc:
+            errors.append(f"{path}: {exc}")
+            continue
         try:
             item = load_item(path, root)
         except (CorpusError, json.JSONDecodeError) as exc:

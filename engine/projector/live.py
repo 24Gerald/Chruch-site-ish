@@ -31,7 +31,7 @@ from projector.pipeline import Pipeline
 
 
 class Engine:
-    def __init__(self, console: ConsoleHub, recognizer, loop: asyncio.AbstractEventLoop, detector: ReferenceDetector | None = None) -> None:
+    def __init__(self, console: ConsoleHub, recognizer, loop: asyncio.AbstractEventLoop, detector: ReferenceDetector | None = None, record_dir=None) -> None:
         self.console = console
         self.hub = console.display
         self.loop = loop
@@ -42,6 +42,7 @@ class Engine:
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
         self._last_level = 0.0
+        self.record_dir = record_dir  # if set: transcript.jsonl + detections.jsonl for the test corpus
 
     # ------------------------------------------------------------ recognition thread
     def start(self, frames: Iterable[Frame]) -> None:
@@ -79,15 +80,25 @@ class Engine:
                 self._call(self.console.set_level(rms_dbfs(f.samples), self.pipeline.gate.speaking))
             yield f
 
+    def _write(self, name: str, row: dict) -> None:
+        import json
+
+        with (self.record_dir / name).open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
     def _on_update(self, u) -> None:
         if u.words or u.kind == "partial":
             self._call(self.console.add_transcript(u.kind, u.text))
+        if self.record_dir is not None and u.kind == "final" and u.words:
+            self._write("transcript.jsonl", {"t0": round(u.t0, 3), "t1": round(u.t1, 3), "text": u.text, "end_of_speech": bool(u.meta.get("end_of_speech"))})
         if not self.console.settings.detection:
             return
         text = str(u.meta.get("corrected_text") or u.text)
         events = self.detector.update(text, u.kind, u.emitted_at, end_of_speech=bool(u.meta.get("end_of_speech")), corrected_books=bool(u.meta.get("corrections")))
         t_detect = time.perf_counter_ns()
         for ev in events:
+            if self.record_dir is not None:
+                self._write("detections.jsonl", {"t": round(u.t1, 3), "ref": ev.ref, "mode": ev.mode, "confidence": ev.confidence, "translation": ev.translation, "replaces": ev.meta.get("replaces"), "heard": text})
             origin = self._wall0_ns + int(u.t1 * 1e9)  # when the words in this update ended
             self._call(self.handle(ev, origin, self._wall0_ns + int(u.emitted_at * 1e9), t_detect, heard=text))
 

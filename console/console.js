@@ -203,10 +203,13 @@
 
   // ------------------------------------------------------------ log
   function addLog(e) {
+    if (e.action === "superseded") return; // bookkeeping for the report, not for the operator
     const line = document.createElement("div");
+    if (e.action === "queued" || e.action === "dismissed") line.style.opacity = "0.55";
     const what = e.title ? `<span>${esc(e.title)}</span> ${esc(e.translation || "")}` : `<span>${esc(e.action)}</span>`;
     const conf = e.confidence != null ? ` · ${Math.round(e.confidence * 100)}%` : "";
-    line.innerHTML = `${esc(e.time.slice(11))}  <span class="src">${esc(e.source || "")}</span> ${e.action === "show" ? "" : ""}${what}${conf}`;
+    const label = e.action === "show" ? "" : e.title ? `${esc(e.action)}: ` : "";
+    line.innerHTML = `${esc(e.time.slice(11))}  <span class="src">${esc(e.source || "")}</span> ${label}${what}${conf}`;
     const box = $("log");
     box.prepend(line);
     while (box.children.length > 200) box.removeChild(box.lastChild);

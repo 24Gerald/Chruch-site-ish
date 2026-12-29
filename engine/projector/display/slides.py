@@ -23,6 +23,7 @@ class Slide:
     note: str = ""  # e.g. "NIV not installed - showing KJV" (operator only, never on screen)
     source: str = ""  # who put it up: auto | operator | queue (for the service log; never on screen)
     confidence: float | None = None
+    qid: int | None = None  # the queue item it came from, if any (service-log bookkeeping)
     id: int = field(default_factory=lambda: next(_ids))
 
     def to_dict(self) -> dict:

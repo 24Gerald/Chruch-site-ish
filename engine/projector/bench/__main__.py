@@ -37,6 +37,12 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--model", default="base.en")
     r.add_argument("--fixed-decode-ms", type=float, help="audio runs: assume every decode takes this long, so runs are repeatable")
 
+    dr = sub.add_parser("draft", help="turn a recorded service (python -m projector live --record) into a corpus item to correct")
+    dr.add_argument("session", type=Path, help="folder in data/recordings/")
+    dr.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS)
+    dr.add_argument("--kind-of", default="sermon", choices=["sermon", "worship", "mixed"])
+    dr.add_argument("--accent", default="nigerian-english")
+
     sy = sub.add_parser("synth", help="make synthetic speech audio for the corpus items with espeak-ng (for testing only)")
     sy.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS)
     sy.add_argument("--voices", default="en-us,en-gb,en-029")
@@ -50,8 +56,19 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     if args.cmd == "validate":
+        from projector.bench.corpus import DRAFTS
+
         n_labels = sum(len(i.labels) for i in items)
         print(f"ok: {len(items)} items, {n_labels} labels in {args.corpus}")
+        for d in DRAFTS:
+            print(f"draft (not scored until checked): {d}")
+        return 0
+
+    if args.cmd == "draft":
+        from projector.bench.draft import make_draft
+
+        path = make_draft(args.session, args.corpus, kind=args.kind_of, accent=args.accent)
+        print(f"wrote {path}\nNext: listen to the audio, correct the transcript and the events, fill in 'consent' if needed, then delete the line \"draft\": true.")
         return 0
 
     if args.cmd == "synth":

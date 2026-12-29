@@ -145,14 +145,19 @@ class DeviceSource:
     channel to use on a multi-channel interface (default: average of all channels).
     """
 
-    def __init__(self, device: int | str | None = None, channel: int | None = None, samplerate: int | None = None, block_s: float = 0.02) -> None:
+    def __init__(self, device: int | str | None = None, channel: int | None = None, samplerate: int | None = None, block_s: float = 0.02, host: str | None = None) -> None:
+        """``host``: prefer this Windows driver type when a name matches several ("WASAPI", "MME", "WDM-KS")."""
         import sounddevice as sd
 
         self._sd = sd
+        if isinstance(device, str) and device.isdigit():
+            device = int(device)
         if isinstance(device, str):
             matches = [d for d in list_devices() if device.lower() in d["name"].lower()]
+            if host:
+                matches = [d for d in matches if host.lower() in d["host"].lower()] or matches
             if not matches:
-                raise ValueError(f"no input device matching {device!r}")
+                raise ValueError(f"no input device matching {device!r} (see: python -m projector.asr devices)")
             device = matches[0]["index"]
         info = sd.query_devices(device, "input")
         self.device = device
@@ -179,3 +184,33 @@ class DeviceSource:
         with self._sd.InputStream(device=self.device, channels=self.channels, samplerate=self.samplerate, blocksize=self.block, dtype="float32", callback=self._callback):
             while True:
                 yield from framer.push(resample(self._q.get(), self.samplerate))
+
+
+class WavRecorder:
+    """Writes 16 kHz mono 16-bit WAV as frames pass through (service recordings for the test corpus)."""
+
+    def __init__(self, path: str | Path) -> None:
+        import wave
+
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._w = wave.open(str(self.path), "wb")
+        self._w.setnchannels(1)
+        self._w.setsampwidth(2)
+        self._w.setframerate(SAMPLE_RATE)
+        self.seconds = 0.0
+
+    def write(self, samples: np.ndarray) -> None:
+        self._w.writeframes((np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes())
+        self.seconds += len(samples) / SAMPLE_RATE
+
+    def close(self) -> None:
+        self._w.close()
+
+    def tee(self, frames: Iterator[Frame]) -> Iterator[Frame]:
+        try:
+            for f in frames:
+                self.write(f.samples)
+                yield f
+        finally:
+            self.close()

@@ -43,7 +43,9 @@ def test_auto_queue_and_in_place_updates(tmp_path):
         await eng.handle(DetectedEvent(5.0, "verse", "JHN.3.16", mode="auto", meta={}))
         assert hub.live.ref == "PSA.91.1-4" and console.queue[0].ref == "JHN.3.16"
         await asyncio.sleep(0.01)
-        assert [e["action"] for e in console.log] == ["show", "show"]
+        assert [e["action"] for e in console.log if e["action"] == "show"] == ["show", "show"]
+        queued = [e for e in console.log if e["action"] == "queued"]
+        assert [e["ref"] for e in queued] == ["PSA.91.5", "JHN.3.16"] and queued[1].get("would_auto") is True
         assert console.log[0]["source"] == "auto"
 
     asyncio.run(go())

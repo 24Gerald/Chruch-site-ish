@@ -64,9 +64,13 @@ def test_commands_queue_preview_live_log(tmp_path):
         with pytest.raises(CommandError):
             await c.command({"cmd": "nope"})
         await asyncio.sleep(0.01)
-        actions = [e["action"] for e in c.log]
-        assert actions == ["show", "show", "show", "show", "show", "blackout on", "clear", "show"]
-        assert [e.get("source") for e in c.log if e["action"] == "show"][:3] == ["operator", "queue", "queue"]
+        actions = [e["action"] for e in c.log if e["action"] not in ("queued", "superseded")]
+        assert [e["action"] for e in c.log].count("superseded") == 1  # the repeated Romans 8:31 replaced the first
+        assert actions == ["show", "show", "show", "show", "undo", "show", "blackout on", "clear", "show"]
+        assert sum(1 for e in c.log if e["action"] == "queued") == 3
+        q_shows = [e for e in c.log if e["action"] == "show" and e.get("source") == "queue"]
+        assert all(e.get("qid") for e in q_shows)  # the report can match them to their queue entry
+        assert [e.get("source") for e in c.log if e["action"] == "show"][:4] == ["operator", "queue", "queue", "operator"]
         lines = (next(tmp_path.glob("service-*.jsonl"))).read_text().splitlines()
         assert len(lines) == len(c.log) and json.loads(lines[1])["ref"] == "ROM.8.31"
         csv = c.log_csv()

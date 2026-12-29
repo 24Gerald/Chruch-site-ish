@@ -6,15 +6,48 @@ Windows PC without a GPU, ``base.en`` / ``small.en`` with int8 keep up in real
 time; with an NVIDIA GPU use ``large-v3-turbo`` (float16). Measure with
 ``python -m projector.asr bench``.
 
-Models download from Hugging Face on first use and are cached; set
-``download_root`` to keep them with the app for offline installs.
+Models: ``python -m projector.asr download base.en small.en`` saves them in
+``data/models/<name>/`` (a plain folder: it can be copied to an offline church PC on a
+USB stick). A model found there is loaded without touching the internet; otherwise it is
+downloaded from Hugging Face on first use.
 """
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 
 from projector.asr.base import Word
+
+MODELS_DIR = Path(__file__).resolve().parents[3] / "data" / "models"
+
+
+def local_model(name: str) -> Path | None:
+    p = MODELS_DIR / name
+    return p if (p / "model.bin").exists() else None
+
+
+def download(name: str) -> Path:
+    """Save a model in data/models/<name>. Uses the Hugging Face cache if the download fails."""
+    import shutil
+
+    from faster_whisper.utils import download_model
+
+    out = MODELS_DIR / name
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        download_model(name, output_dir=str(out))
+    except Exception as exc:
+        try:
+            cached = Path(download_model(name, local_files_only=True))
+        except Exception:
+            raise RuntimeError(f"can't download {name} ({exc.__class__.__name__}) and it isn't in the local cache") from exc
+        for f in cached.iterdir():
+            shutil.copy2(f, out / f.name)  # follows the cache's symlinks
+    if not (out / "model.bin").exists():
+        raise RuntimeError(f"{name}: model.bin missing in {out}")
+    return out
 
 
 class FasterWhisperBackend:
@@ -33,7 +66,11 @@ class FasterWhisperBackend:
 
         if compute_type == "default":
             compute_type = "int8" if device in ("cpu", "auto") else "float16"
-        self.model = WhisperModel(model, device=device, compute_type=compute_type, cpu_threads=cpu_threads, download_root=download_root)
+        local = local_model(model) if download_root is None else None
+        if local is not None:
+            self.model = WhisperModel(str(local), device=device, compute_type=compute_type, cpu_threads=cpu_threads, local_files_only=True)
+        else:
+            self.model = WhisperModel(model, device=device, compute_type=compute_type, cpu_threads=cpu_threads, download_root=download_root)
         self.name = f"whisper:{model}"
         self.language = language
         self.beam_size = beam_size

@@ -51,6 +51,7 @@ class QueueItem:
     translation: str | None = None
     reason: str = ""  # e.g. "verse 31 from context"
     heard: str = ""  # the words it came from
+    would_auto: bool = False  # the engine was sure enough to auto-project, but auto was off
     id: int = field(default_factory=lambda: next(_qids))
     at: float = field(default_factory=time.time)
 
@@ -81,6 +82,7 @@ class ConsoleHub:
         self.level = {"db": -100.0, "speech": False}
         self.engine_status = "not listening"
         self.preview_qid: int | None = None  # queue item shown in preview, if any
+        self._tasks: set = set()
         display.listeners.append(self._on_display)
 
     # ------------------------------------------------------------ outgoing
@@ -115,31 +117,41 @@ class ConsoleHub:
         for ws in dead:
             self.clients.discard(ws)
 
-    async def _on_display(self, msg: dict) -> None:
-        """Display hub listener: keep consoles in step with the screens, and write the log."""
+    def _on_display(self, msg: dict) -> None:
+        """Display hub listener (runs synchronously, so the log keeps the true order of events).
+        Keeps consoles in step with the screens and writes the service log."""
         kind = msg.get("type")
         if kind in ("show", "clear", "blackout", "page"):
-            await self.send_all({"type": "live", **self._live()})
+            self._spawn(self.send_all({"type": "live", **self._live()}))
         if kind == "preview":
-            await self.send_all({"type": "preview", "slide": msg.get("slide")})
+            self._spawn(self.send_all({"type": "preview", "slide": msg.get("slide")}))
         if kind == "theme":
-            await self.send_all({"type": "themes", "layout_themes": self.display.layout_themes})
+            self._spawn(self.send_all({"type": "themes", "layout_themes": self.display.layout_themes}))
         if kind == "show":
             s = msg["slide"]
-            await self._log("show", ref=s.get("ref"), title=s.get("title"), translation=s.get("translation"), source=s.get("source") or "operator", confidence=s.get("confidence"))
+            self._log_now("show", ref=s.get("ref"), title=s.get("title"), translation=s.get("translation"), source=s.get("source") or "operator", confidence=s.get("confidence"), qid=s.get("qid"))
         elif kind == "clear":
-            await self._log("clear")
+            self._log_now("clear")
         elif kind == "blackout":
-            await self._log("blackout on" if msg.get("on") else "blackout off")
+            self._log_now("blackout on" if msg.get("on") else "blackout off")
 
-    async def _log(self, action: str, **kw) -> None:
+    def _spawn(self, coro) -> None:
+        task = asyncio.ensure_future(coro)
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
+
+    def _log_now(self, action: str, **kw) -> dict:
         entry = {"time": datetime.now().isoformat(timespec="seconds"), "action": action, **{k: v for k, v in kw.items() if v not in (None, "")}}
         self.log.append(entry)
         if self.log_dir is not None:
             self.log_dir.mkdir(parents=True, exist_ok=True)
             with (self.log_dir / f"service-{entry['time'][:10]}.jsonl").open("a", encoding="utf-8") as f:
                 f.write(json.dumps(entry, ensure_ascii=False) + "\n")
-        await self.send_all({"type": "log", "entry": entry})
+        self._spawn(self.send_all({"type": "log", "entry": entry}))
+        return entry
+
+    async def _log(self, action: str, **kw) -> None:
+        self._log_now(action, **kw)
 
     def log_csv(self) -> str:
         buf = io.StringIO()
@@ -161,14 +173,16 @@ class ConsoleHub:
 
     async def add_to_queue(self, ev: DetectedEvent, heard: str = "") -> QueueItem:
         reasons = ev.meta.get("reasons") if ev.meta else None
-        item = QueueItem(ev.ref, ref_title(ev.ref), ev.confidence, ev.translation, "; ".join(reasons or []), heard)
+        item = QueueItem(ev.ref, ref_title(ev.ref), ev.confidence, ev.translation, "; ".join(reasons or []), heard, would_auto=ev.mode == "auto")
         # The same reference again (or a revision of a queued one) replaces the older entry.
         replaces = ev.meta.get("replaces") if ev.meta else None
         for old in list(self.queue):
             if old.ref in (ev.ref, replaces):
                 self.queue.remove(old)
+                self._log_now("superseded", ref=old.ref, qid=old.id, by=ev.ref)
         self.queue.appendleft(item)
         await self.send_all({"type": "queue", "items": [asdict(q) for q in self.queue]})
+        await self._log("queued", ref=item.ref, title=item.display, confidence=item.confidence, would_auto=item.would_auto or None, qid=item.id)
         return item
 
     async def set_level(self, db: float, speech: bool) -> None:
@@ -234,6 +248,8 @@ async def _show_text(h: ConsoleHub, m: dict):
 
 async def _go_live(h: ConsoleHub, m: dict):
     preview = h.display.preview
+    if preview is not None and preview.source == "queue" and h.preview_qid is not None:
+        preview.qid = h.preview_qid
     # a queue item keeps "queue" as its source in the log; anything else is the operator's
     slide = await h.display.take_preview(m.get("source") or (preview.source if preview and preview.source else "operator"))
     if slide is None:
@@ -250,6 +266,7 @@ async def _go_live(h: ConsoleHub, m: dict):
 async def _show_queue(h: ConsoleHub, m: dict):
     q = h._take(int(m["id"]))
     slide = h.slide_for(q.ref, m.get("translation") or q.translation, source="queue", confidence=q.confidence)
+    slide.qid = q.id
     h.queue.remove(q)
     await h._queue_changed()
     await h.display.show(slide)
@@ -265,13 +282,17 @@ async def _preview_queue(h: ConsoleHub, m: dict):
 
 
 async def _dismiss(h: ConsoleHub, m: dict):
-    h.queue.remove(h._take(int(m["id"])))
+    q = h._take(int(m["id"]))
+    h.queue.remove(q)
     await h._queue_changed()
+    await h._log("dismissed", ref=q.ref, title=q.display, confidence=q.confidence, would_auto=q.would_auto or None, qid=q.id)
 
 
 async def _clear_queue(h: ConsoleHub, m: dict):
+    n = len(h.queue)
     h.queue.clear()
     await h._queue_changed()
+    await h._log("queue cleared", count=n)
 
 
 async def _clear(h: ConsoleHub, m: dict):
@@ -283,6 +304,7 @@ async def _blackout(h: ConsoleHub, m: dict):
 
 
 async def _undo(h: ConsoleHub, m: dict):
+    await h._log("undo", ref=h.display.live.ref if h.display.live else None)
     s = await h.display.undo()
     return {"slide": s.to_dict() if s else None}
 
@@ -310,7 +332,7 @@ async def _live_in(h: ConsoleHub, m: dict):
     live = h.display.live
     if live is None or live.kind != "verse":
         raise CommandError("no verse on screen")
-    slide = h.slide_for(live.ref, m["translation"], source=live.source or "operator", confidence=live.confidence)
+    slide = h.slide_for(live.ref, m["translation"], source="operator")  # the operator's own change
     await h.display.show(slide)
     return {"slide": slide.to_dict()}
 
