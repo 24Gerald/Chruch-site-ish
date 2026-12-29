@@ -5,6 +5,8 @@
   const params = new URLSearchParams(location.search);
   const layout = params.get("layout") || "fullscreen";
   const themeOverride = params.get("theme");
+  // Preview screens (inside the operator console) draw the preview instead of what's live.
+  const isPreview = !!params.get("preview");
   const screen = document.getElementById("screen");
   const band = document.getElementById("band");
   const measure = document.getElementById("measure");
@@ -124,10 +126,10 @@
     screen.classList.remove("empty");
     if (ackId != null) ack(ackId, i, n);
   }
-  function show(s) {
+  function show(s, noAck) {
     slide = s; page = 0;
     layout_(s);
-    draw(s.id);
+    draw(noAck ? null : s.id);
   }
   function clear() {
     slide = null; pages = [];
@@ -143,15 +145,18 @@
   function send(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
   function onMessage(m) {
     switch (m.type) {
-      case "state":
+      case "state": {
         themes = m.themes; layoutThemes = m.layout_themes; applyTheme();
-        screen.classList.toggle("blackout", !!m.blackout);
-        if (m.slide) { slide = m.slide; layout_(slide); page = m.page || 0; draw(null); } else clear();
+        if (!isPreview) screen.classList.toggle("blackout", !!m.blackout);
+        const s = isPreview ? m.preview : m.slide;
+        if (s) { slide = s; layout_(slide); page = isPreview ? 0 : (m.page || 0); draw(null); } else clear();
         break;
-      case "show": show(m.slide); break;
-      case "clear": clear(); break;
-      case "blackout": screen.classList.toggle("blackout", !!m.on); break;
-      case "page": if (slide) { page = Math.max(0, Math.min(m.page, pages.length - 1)); draw(slide.id); } break;
+      }
+      case "preview": if (isPreview) { if (m.slide) show(m.slide, true); else clear(); } break;
+      case "show": if (!isPreview) show(m.slide); break;
+      case "clear": if (!isPreview) clear(); break;
+      case "blackout": if (!isPreview) screen.classList.toggle("blackout", !!m.on); break;
+      case "page": if (!isPreview && slide) { page = Math.max(0, Math.min(m.page, pages.length - 1)); draw(slide.id); } break;
       case "theme": themes = m.themes; layoutThemes = m.layout_themes; applyTheme(); if (slide) draw(null); break;
     }
   }
@@ -161,7 +166,7 @@
     ws.onopen = () => {
       retry = 500;
       screen.classList.remove("offline");
-      send({ type: "hello", layout, name: params.get("name") || "", w: innerWidth, h: innerHeight });
+      send({ type: "hello", layout, name: params.get("name") || "", preview: isPreview, w: innerWidth, h: innerHeight });
     };
     ws.onmessage = (e) => onMessage(JSON.parse(e.data));
     ws.onclose = () => {
@@ -172,6 +177,6 @@
     };
   }
   addEventListener("resize", () => { if (slide) { layout_(slide); draw(null); } });
-  window.__display = { get state() { return { slide, pages: pages.length, page, fontVh, theme: theme && theme.name }; } };
+  window.__display = { get state() { return { slide, pages: pages.length, page, fontVh, theme: theme && theme.name, preview: isPreview }; } };
   connect();
 })();

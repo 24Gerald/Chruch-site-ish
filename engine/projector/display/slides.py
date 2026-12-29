@@ -21,17 +21,28 @@ class Slide:
     attribution: str = ""  # credit line a license requires
     ref: str = ""  # canonical reference, e.g. "JHN.3.16-18"
     note: str = ""  # e.g. "NIV not installed - showing KJV" (operator only, never on screen)
+    source: str = ""  # who put it up: auto | operator | queue (for the service log; never on screen)
+    confidence: float | None = None
     id: int = field(default_factory=lambda: next(_ids))
 
     def to_dict(self) -> dict:
         return asdict(self)
 
 
+def ref_title(ref) -> str:
+    """How a reference is written for people: "John 3:16–18", "Psalm 23:1" (one psalm), "Psalms 1–2"."""
+    from projector.bible.refs import Ref
+
+    r = Ref.parse(ref) if isinstance(ref, str) else ref
+    title = r.display()
+    if r.book == "PSA" and r.end_chapter is None:
+        title = title.replace("Psalms ", "Psalm ", 1)
+    return title
+
+
 def passage_slide(passage, meta=None, requested: str | None = None) -> Slide:
     """Slide for a Bible passage (``projector.bible.store.Passage``)."""
-    title = passage.ref.display()
-    if passage.ref.book == "PSA" and passage.ref.end_chapter is None:
-        title = title.replace("Psalms ", "Psalm ", 1)
+    title = ref_title(passage.ref)
     verses = [{"n": v, "c": c, "text": t} for c, v, t in passage.verses]
     note = ""
     if requested and requested.upper() != passage.translation:

@@ -1,15 +1,18 @@
-"""The live engine: audio -> speech recognition -> reference detection -> screen.
+"""The live engine: audio -> speech recognition -> reference detection -> screen / console.
 
-Recognition runs in a background thread (Whisper blocks); detected references are
-handed to the asyncio loop that runs the display hub.
+Recognition runs in a background thread (Whisper blocks); everything it produces is
+handed to the asyncio loop that runs the display and console hubs.
 
-* ``auto`` references go straight to the screen (if auto-projection is on).
-* ``queue`` references wait in ``Engine.queue`` for the operator (console, Phase 5).
-* An update to what's on screen (``meta["replaces"]`` = the live reference, e.g. a range
-  grew or a translation was named) replaces it in place.
+* Transcript updates go to the console.
+* ``auto`` references go straight to the screen when auto-projection is on.
+* Everything else (``queue``) goes to the console's queue for the operator.
+* An update to what's on screen (``meta["replaces"]`` = the live reference: a range grew,
+  a translation was named) replaces it in place.
+* Detection can be switched off from the console (e.g. during worship); the
+  transcript keeps flowing.
 
 End-to-end latency per shown slide is traced from the end of the recognised words to
-the display's paint confirmation (``asr_* -> detect -> display_push -> display_ack``).
+the display's paint confirmation (``asr -> detect -> lookup -> display_push -> display_ack``).
 """
 
 from __future__ import annotations
@@ -17,51 +20,28 @@ from __future__ import annotations
 import asyncio
 import threading
 import time
-from collections import deque
-from dataclasses import dataclass, field
 from typing import Iterable
 
-from projector.audio import Frame
-from projector.bible.store import BibleStore
+from projector.audio import Frame, rms_dbfs
+from projector.console.hub import CommandError, ConsoleHub
 from projector.detect.detector import ReferenceDetector
-from projector.display.hub import DisplayHub
-from projector.display.slides import passage_slide
 from projector.events import DetectedEvent
 from projector.latency import Stage
 from projector.pipeline import Pipeline
 
 
-@dataclass
-class QueueItem:
-    event: DetectedEvent
-    display: str
-    at: float = field(default_factory=time.time)
-
-
 class Engine:
-    def __init__(
-        self,
-        hub: DisplayHub,
-        bible: BibleStore,
-        recognizer,
-        loop: asyncio.AbstractEventLoop,
-        detector: ReferenceDetector | None = None,
-        auto: bool = True,
-        default_translation: str | None = None,
-    ) -> None:
-        self.hub = hub
-        self.bible = bible
+    def __init__(self, console: ConsoleHub, recognizer, loop: asyncio.AbstractEventLoop, detector: ReferenceDetector | None = None) -> None:
+        self.console = console
+        self.hub = console.display
         self.loop = loop
         self.detector = detector or ReferenceDetector()
-        self.pipeline = Pipeline(recognizer, recorder=hub.recorder, simulate=False, on_update=self._on_update)
-        self.auto = auto
-        self.default_translation = default_translation
-        self.queue: deque[QueueItem] = deque(maxlen=50)
-        self.transcript: deque[str] = deque(maxlen=200)
+        self.pipeline = Pipeline(recognizer, recorder=self.hub.recorder, simulate=False, on_update=self._on_update)
         self.events: list[DetectedEvent] = []
         self._wall0_ns = 0
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
+        self._last_level = 0.0
 
     # ------------------------------------------------------------ recognition thread
     def start(self, frames: Iterable[Frame]) -> None:
@@ -71,42 +51,61 @@ class Engine:
     def stop(self) -> None:
         self._stop.set()
 
+    @property
+    def running(self) -> bool:
+        return self._thread is not None and self._thread.is_alive()
+
+    def _call(self, coro) -> None:
+        asyncio.run_coroutine_threadsafe(coro, self.loop)
+
     def _run(self, frames: Iterable[Frame]) -> None:
         self._wall0_ns = time.perf_counter_ns()
-        for _ in self.pipeline.run(self._until_stopped(frames)):
-            pass
+        self._call(self.console.set_engine_status("listening"))
+        try:
+            for _ in self.pipeline.run(self._metered(frames)):
+                pass
+        except Exception as exc:  # input unplugged, model error...: tell the operator, keep the screens
+            self._call(self.console.set_engine_status(f"stopped: {exc}"))
+            return
+        self._call(self.console.set_engine_status("stopped"))
 
-    def _until_stopped(self, frames: Iterable[Frame]):
+    def _metered(self, frames: Iterable[Frame]):
         for f in frames:
             if self._stop.is_set():
                 return
+            now = time.monotonic()
+            if now - self._last_level > 0.1:
+                self._last_level = now
+                self._call(self.console.set_level(rms_dbfs(f.samples), self.pipeline.gate.speaking))
             yield f
 
     def _on_update(self, u) -> None:
-        if u.kind == "final" and u.words:
-            self.transcript.append(u.text)
+        if u.words or u.kind == "partial":
+            self._call(self.console.add_transcript(u.kind, u.text))
+        if not self.console.settings.detection:
+            return
         text = str(u.meta.get("corrected_text") or u.text)
         events = self.detector.update(text, u.kind, u.emitted_at, end_of_speech=bool(u.meta.get("end_of_speech")), corrected_books=bool(u.meta.get("corrections")))
         t_detect = time.perf_counter_ns()
         for ev in events:
-            # Origin: when the words in this update ended (wall clock).
-            origin = self._wall0_ns + int(u.t1 * 1e9)
-            asyncio.run_coroutine_threadsafe(self.handle(ev, origin, self._wall0_ns + int(u.emitted_at * 1e9), t_detect), self.loop)
+            origin = self._wall0_ns + int(u.t1 * 1e9)  # when the words in this update ended
+            self._call(self.handle(ev, origin, self._wall0_ns + int(u.emitted_at * 1e9), t_detect, heard=text))
 
     # ------------------------------------------------------------ on the loop
-    async def handle(self, ev: DetectedEvent, origin_ns: int | None = None, asr_ns: int | None = None, detect_ns: int | None = None) -> None:
+    async def handle(self, ev: DetectedEvent, origin_ns: int | None = None, asr_ns: int | None = None, detect_ns: int | None = None, heard: str = "") -> None:
         self.events.append(ev)
         live = self.hub.live
         replaces = ev.meta.get("replaces") if ev.meta else None
         updating_live = live is not None and replaces is not None and live.ref == replaces
-        if not updating_live and not (ev.mode == "auto" and self.auto):
-            self.queue.append(QueueItem(ev, str(ev.meta.get("display", ev.ref))))
+        if not updating_live and not (ev.mode == "auto" and self.console.settings.auto):
+            await self.console.add_to_queue(ev, heard)
             return
-        translation, _ = self.bible.resolve(ev.translation or self.default_translation)
-        passage = self.bible.get(ev.ref, translation)
-        if not passage.found:
+        try:
+            slide = self.console.slide_for(ev.ref, ev.translation, source="auto", confidence=ev.confidence)
+        except CommandError:
             return
-        slide = passage_slide(passage, self.bible.meta(translation), ev.translation)
+        if updating_live and live is not None and (live.ref, live.translation) == (slide.ref, slide.translation):
+            return  # e.g. "in the NIV" when the NIV isn't installed: the screen wouldn't change
         trace = self.hub.recorder.start(f"live-{slide.id}", kind="verse", origin_ns=origin_ns)
         if asr_ns:
             trace.mark(Stage.ASR_FINAL, at_ns=asr_ns)

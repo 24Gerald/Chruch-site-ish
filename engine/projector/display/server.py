@@ -70,7 +70,9 @@ async def display_ws(request: web.Request) -> web.WebSocketResponse:
 
 
 async def root(request: web.Request) -> web.Response:
-    raise web.HTTPFound("/display")
+    from projector.console.server import CONSOLE
+
+    raise web.HTTPFound("/console" if CONSOLE in request.app else "/display")
 
 
 async def page(request: web.Request) -> web.FileResponse:
@@ -152,10 +154,24 @@ async def api_obs(request):
     return _json({"enabled": True, "status": client.status, "errors": automation.errors[-5:]})
 
 
-def make_app(hub: DisplayHub | None = None, bible: BibleStore | None = None, token: str = "", obs: tuple[ObsClient, ObsAutomation] | None = None) -> web.Application:
+def make_app(
+    hub: DisplayHub | None = None,
+    bible: BibleStore | None = None,
+    token: str = "",
+    obs: tuple[ObsClient, ObsAutomation] | None = None,
+    console=None,
+) -> web.Application:
+    """The local web app. ``console``: a ConsoleHub, or True to make one (adds /console)."""
     app = web.Application(middlewares=[auth])
     app[HUB] = hub or DisplayHub()
     app[BIBLE] = bible if bible is not None else BibleStore.load_default()
+    if console is not None and console is not False:
+        from projector.console.hub import ConsoleHub
+        from projector.console.server import add_console
+
+        if console is True:
+            console = ConsoleHub(app[HUB], app[BIBLE])
+        add_console(app, console, token)
     app[TOKEN] = token
     app[OBS] = obs
     if obs is not None:

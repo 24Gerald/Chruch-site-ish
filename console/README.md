@@ -1,3 +1,3 @@
-# Operator console (Phase 5)
+# Operator console
 
-Web app served by the engine. Live transcript, queue, preview / live, hotkeys, manual search, translation switch, blackout, undo, service log, and the suggestions panel (Phase 8).
+`index.html`, `console.css`, `console.js`: the operator's page, served by the engine at `/console`. No build step. See [docs/console.md](../docs/console.md); browser check in `tests/smoke.mjs`.

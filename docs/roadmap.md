@@ -17,8 +17,13 @@
   - see docs/display.md; live end to end: speech -> screen ~1.6 s on the dev container (display part ~15 ms)
   - [ ] Test with real OBS on the church PC (tested here against a fake obs-websocket server)
   - [ ] Run the browser check (display/tests/smoke.mjs) in CI
-- [ ] **5 Operator console**: transcript, queue, preview / live, hotkeys, manual search, translation switch, blackout, undo, service log
-- **Milestone A**: Bible MVP in a real service
+- [x] **5 Operator console**: transcript, queue, preview / live, hotkeys, manual search, translation switch, blackout, undo, service log
+  - see docs/console.md
+- **Milestone A**: Bible MVP in a real service  ← next
+  - [ ] Install on the church PC (Python + `pip install -e ".[asr,audio,server]"`; Windows installer is Phase 9)
+  - [ ] Mixer feed into the PC; check `python -m projector.asr devices` and the level meter
+  - [ ] First services with auto-projection off; operator uses the queue
+  - [ ] Record (with consent) and label clips; tune thresholds from the service logs
 - [ ] **6 Song library**: schema, importers (OpenLP, EasyWorship, ProPresenter, plain text), CCLI SongSelect, license tracking
 - [ ] **7 Song recognition + line following**
 - **Milestone B**

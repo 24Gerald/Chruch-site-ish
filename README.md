@@ -13,7 +13,7 @@ Output is a local web page (OBS Browser Source, vMix, ProPresenter web element o
 | Folder | What lives there |
 |---|---|
 | `engine/` | Python engine: audio, ASR, detection, decisions, latency instrumentation, benchmark (`projector` package) |
-| `console/` | Operator console web app (Phase 5) |
+| `console/` | Operator console web app (docs/console.md) |
 | `display/` | Display page for the screen / OBS (Phase 4) |
 | `data/` | Bible translation packs and song library (Phases 1 and 6) |
 | `corpus/` | Labeled test recordings and transcripts the benchmark scores against |
@@ -30,7 +30,9 @@ python -m projector.bench run --system parser --asr-delay-ms 300
 
 # listen, detect and put verses on screen (docs/display.md)
 python -m pip install -e ".[asr,audio,server]"
-python -m projector live --file sermon.wav        # then open http://127.0.0.1:8765/display
+python -m projector live --file sermon.wav        # console: http://127.0.0.1:8765/console
+                                                  # screen:  http://127.0.0.1:8765/display
+python -m projector serve                         # console + screen, no listening (run by hand)
 
 # speech recognition only (see docs/asr.md)
 python -m projector.asr transcribe sermon.wav
@@ -40,4 +42,4 @@ python -m projector.asr transcribe sermon.wav
 
 ## Status
 
-Phases 0–4 done (foundations, Bible data, audio + speech recognition, verse detection, display + OBS) — see [docs/roadmap.md](docs/roadmap.md).
+Phases 0–5 done (foundations, Bible data, audio + speech recognition, verse detection, display + OBS, operator console). Next: Milestone A, a first real service — see [docs/roadmap.md](docs/roadmap.md).

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projection console</title>
+<link rel="stylesheet" href="/console/static/console.css">
+</head>
+<body>
+<header>
+  <div class="status"><span id="conn" class="dot" title="connection"></span><span id="engine">connecting…</span>
+    <div class="meter" title="input level"><div id="level"></div></div></div>
+  <label class="toggle" title="A"><input type="checkbox" id="auto"> Auto-project <kbd>A</kbd></label>
+  <label class="toggle" title="D"><input type="checkbox" id="detection"> Listen for verses <kbd>D</kbd></label>
+  <label>Translation <select id="translation"></select></label>
+  <label>Theme <select id="theme"></select></label>
+  <span id="displays" class="muted"></span>
+  <button id="help-btn" class="ghost">Keys <kbd>?</kbd></button>
+</header>
+
+<main>
+  <section id="transcript-pane">
+    <h2>Transcript</h2>
+    <div id="transcript"></div>
+  </section>
+
+  <section id="middle">
+    <div class="search">
+      <input id="search" placeholder="Search: John 3:16, ps 23, or words from the verse…  ( / )" autocomplete="off" spellcheck="false">
+      <div id="results"></div>
+    </div>
+    <h2>Queue <span class="muted">heard, waiting for you</span> <button id="clear-queue" class="ghost small">clear</button></h2>
+    <ol id="queue"></ol>
+    <div id="queue-empty" class="muted">Nothing waiting. References the engine isn't sure about appear here.</div>
+  </section>
+
+  <section id="screens">
+    <div class="screen-box">
+      <h2>Preview <span class="muted" id="preview-title"></span></h2>
+      <div class="frame"><iframe id="preview-frame" src="/display?preview=1&name=console-preview" tabindex="-1"></iframe></div>
+      <button id="go-live" class="primary">Go live <kbd>Enter</kbd></button>
+    </div>
+    <div class="screen-box">
+      <h2>Live <span class="muted" id="live-title"></span></h2>
+      <div class="frame live"><iframe id="live-frame" src="/display?name=console-live" tabindex="-1"></iframe></div>
+      <div class="controls">
+        <button id="prev">◀ Page <kbd>←</kbd></button>
+        <button id="next">Page ▶ <kbd>→</kbd></button>
+        <button id="clear" class="warn">Clear <kbd>Esc</kbd></button>
+        <button id="blackout">Blackout <kbd>B</kbd></button>
+        <button id="undo">Undo <kbd>U</kbd></button>
+        <label>Show in <select id="live-in"></select></label>
+      </div>
+      <div id="live-note" class="note"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <h2>Service log <a href="/api/log.csv" download>export CSV</a></h2>
+  <div id="log"></div>
+</footer>
+
+<div id="toast"></div>
+<dialog id="help">
+  <h2>Keyboard</h2>
+  <table>
+    <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>preview queue item (<kbd>Shift</kbd>: straight to live)</td></tr>
+    <tr><td><kbd>Enter</kbd></td><td>preview → live</td></tr>
+    <tr><td><kbd>X</kbd></td><td>dismiss the top queue item</td></tr>
+    <tr><td><kbd>/</kbd></td><td>search (Enter: preview first result, Shift+Enter: live, ↑↓ choose)</td></tr>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>previous / next page of the live slide</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>clear the screen (in a text box: leave the box)</td></tr>
+    <tr><td><kbd>B</kbd></td><td>blackout on / off</td></tr>
+    <tr><td><kbd>U</kbd> or <kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>undo (back to the previous slide)</td></tr>
+    <tr><td><kbd>A</kbd> / <kbd>D</kbd></td><td>auto-project on / off · listen for verses on / off</td></tr>
+  </table>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<script src="/console/static/console.js"></script>
+</body>
+</html>

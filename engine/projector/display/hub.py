@@ -36,6 +36,7 @@ class _Client:
     height: int = 0
     connected_at: float = field(default_factory=time.time)
     last_ack: dict = field(default_factory=dict)
+    preview: bool = False
 
 
 class DisplayHub:
@@ -45,6 +46,7 @@ class DisplayHub:
         self.recorder = recorder or LatencyRecorder()
         self.clients: list[_Client] = []
         self.live: Slide | None = None
+        self.preview: Slide | None = None  # what the operator is looking at before it goes live
         self.blackout = False
         self.page = 0
         self.history: deque[Slide] = deque(maxlen=history)
@@ -57,6 +59,7 @@ class DisplayHub:
         return {
             "type": "state",
             "slide": self.live.to_dict() if self.live else None,
+            "preview": self.preview.to_dict() if self.preview else None,
             "blackout": self.blackout,
             "page": self.page,
             "themes": self.themes,
@@ -69,14 +72,14 @@ class DisplayHub:
             "blackout": self.blackout,
             "page": self.page,
             "displays": [
-                {"layout": c.layout, "name": c.name, "size": [c.width, c.height], "last_ack": c.last_ack} for c in self.clients
+                {"layout": c.layout, "name": c.name, "size": [c.width, c.height], "last_ack": c.last_ack, "preview": c.preview} for c in self.clients
             ],
             "history": [s.title for s in list(self.history)[-10:]],
         }
 
     # ------------------------------------------------------------ clients
     async def add_client(self, ws, hello: dict) -> _Client:
-        c = _Client(ws, hello.get("layout", "fullscreen"), hello.get("name", ""), int(hello.get("w", 0)), int(hello.get("h", 0)))
+        c = _Client(ws, hello.get("layout", "fullscreen"), hello.get("name", ""), int(hello.get("w", 0)), int(hello.get("h", 0)), preview=bool(hello.get("preview")))
         self.clients.append(c)
         await self._send(c, self.state())
         return c
@@ -125,6 +128,21 @@ class DisplayHub:
         trace.mark(Stage.DISPLAY_PUSH)
         if not self.clients:  # nobody to ack: still record the push
             self.recorder.finish(self._traces.pop(slide.id))
+        return slide
+
+    async def set_preview(self, slide: Slide | None) -> None:
+        """Only preview screens (``/display?preview=1``, in the console) draw this."""
+        self.preview = slide
+        await self._broadcast({"type": "preview", "slide": slide.to_dict() if slide else None})
+
+    async def take_preview(self, source: str = "operator") -> Slide | None:
+        """Put the preview on the live screens."""
+        if self.preview is None:
+            return None
+        slide = self.preview
+        slide.source = source
+        await self.set_preview(None)  # taken: a second "go live" can't send it again
+        await self.show(slide)
         return slide
 
     async def clear(self) -> None:
