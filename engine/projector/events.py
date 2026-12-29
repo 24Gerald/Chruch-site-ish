@@ -1,7 +1,8 @@
 """Shared event types passed between engine stages and used by the benchmark.
 
 Scripture references use USFM book codes with dots: ``JHN.3.16``,
-``ROM.8.28-30`` (verse range in one chapter) or ``PSA.23`` (whole chapter).
+``ROM.8.28-30`` (verse range), ``ROM.8.38-9.2`` (across chapters) or ``PSA.23``
+(whole chapter); see ``projector.bible.refs``.
 Songs use ``song:<library-id>`` with an optional ``#<line>`` (``song:amazing-grace#3``).
 """
 
@@ -14,7 +15,6 @@ from typing import Literal
 EventType = Literal["verse", "song", "song_line", "suggestion"]
 Mode = Literal["auto", "queue", "suggest"]
 
-_REF_RE = re.compile(r"^[1-3]?[A-Z]{2,3}\.\d+(\.\d+(-\d+)?)?$")
 _SONG_RE = re.compile(r"^song:[a-z0-9][a-z0-9._-]*(#\d+)?$")
 
 
@@ -27,8 +27,16 @@ def normalize_ref(ref: str) -> str:
 
 
 def is_valid_ref(ref: str) -> bool:
+    from projector.bible.refs import Ref
+
     r = normalize_ref(ref)
-    return bool(_REF_RE.match(r) or _SONG_RE.match(r))
+    if _SONG_RE.match(r):
+        return True
+    try:
+        Ref.parse(r)
+    except (ValueError, KeyError):
+        return False
+    return True
 
 
 @dataclass

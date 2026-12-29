@@ -1,0 +1,16 @@
+{
+  "code": "ASV",
+  "name": "American Standard Version (1901)",
+  "language": "en",
+  "license": "public-domain",
+  "source": "eBible.org",
+  "redistributable": true,
+  "source_url": "https://ebible.org/Scriptures/eng-asv_usfm.zip",
+  "license_url": "https://ebible.org/eng-asv/copr.htm",
+  "versification": "english",
+  "attribution": "",
+  "notes": "",
+  "verse_count": 31102,
+  "sha256": "45448615e7d028607bf8a922f87d1b92837a495a0bdd648a96b158bb153065ab",
+  "joined_verses": []
+}

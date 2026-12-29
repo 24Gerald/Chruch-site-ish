@@ -2,7 +2,9 @@
 
 - [x] **0 Foundations**: repo layout, per-stage latency instrumentation, corpus format + benchmark harness, CI
   - [ ] Collect and label real sermon and worship clips (needs the church; see docs/corpus.md)
-- [ ] **1 Bible data**: unified schema, versification mapping, translation pack importer, spoken book-name aliases, <1 ms lookup
+- [x] **1 Bible data**: unified schema, versification mapping, translation pack importer, spoken book-name aliases, <1 ms lookup
+  - Shipped packs: KJV, WEB, ASV, BSB, MSB (all public domain). Importers: USFM, verse-per-line, VPL
+  - [ ] Check the Hebrew numbering table against a real pack when one is needed
 - [ ] **2 Audio + ASR**: input selection, VAD, streaming local ASR, cloud adapter, book-name biasing, accent testing
 - [ ] **3 Reference detection**: parser, chapter context, partial-transcript debounce, confidence / auto rules
 - [ ] **4 Display + OBS**: themes, fullscreen / lower-third, auto-size and paginate, obs-websocket, fallbacks

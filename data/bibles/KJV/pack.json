@@ -1,0 +1,16 @@
+{
+  "code": "KJV",
+  "name": "King James Version (1769)",
+  "language": "en",
+  "license": "public-domain",
+  "source": "eBible.org",
+  "redistributable": true,
+  "source_url": "https://ebible.org/Scriptures/eng-kjv2006_usfm.zip",
+  "license_url": "https://ebible.org/eng-kjv2006/copr.htm",
+  "versification": "english",
+  "attribution": "",
+  "notes": "Public domain everywhere except the UK, where the Crown's letters patent apply; churches in the UK should check before use.",
+  "verse_count": 31102,
+  "sha256": "23e8f71dbfa4f33da08c9a046e14cc3dc2a64a33044ad6395b26d509ded8bc3e",
+  "joined_verses": []
+}

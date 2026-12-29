@@ -1,0 +1,16 @@
+{
+  "code": "BSB",
+  "name": "Berean Standard Bible",
+  "language": "en",
+  "license": "public-domain",
+  "source": "Berean Bible / openbible.com",
+  "redistributable": true,
+  "source_url": "https://bereanbible.com/bsb.txt",
+  "license_url": "https://bereanbible.com/",
+  "versification": "english",
+  "attribution": "",
+  "notes": "The publisher's bsb.txt header says: \"This text of God's Word has been dedicated to the public domain.\" (checked 2026-12-29)",
+  "verse_count": 31102,
+  "sha256": "41d7146496c1a380b45621053e309752df1c4ea3ce37dd95599c5b5ccc6991e0",
+  "joined_verses": []
+}

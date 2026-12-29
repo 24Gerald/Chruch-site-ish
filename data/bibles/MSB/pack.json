@@ -1,0 +1,16 @@
+{
+  "code": "MSB",
+  "name": "Majority Standard Bible",
+  "language": "en",
+  "license": "public-domain",
+  "source": "Majority Standard Bible / openbible.com",
+  "redistributable": true,
+  "source_url": "https://majoritybible.com/msb.txt",
+  "license_url": "https://majoritybible.com/",
+  "versification": "english",
+  "attribution": "",
+  "notes": "The publisher's msb.txt header says: \"This text of God's Word has been dedicated to the public domain.\" (checked 2026-12-29)",
+  "verse_count": 31102,
+  "sha256": "fda66ecbf08addb9e3fd079d5320782b35d74245950ae41f50a991d68353df81",
+  "joined_verses": []
+}

@@ -1,0 +1,66 @@
+{
+  "_comment": "Where each shipped translation comes from. `python -m projector.bible fetch` downloads and imports them. Re-check each publisher's terms before a release.",
+  "KJV": {
+    "name": "King James Version (1769)",
+    "language": "en",
+    "license": "public-domain",
+    "license_url": "https://ebible.org/eng-kjv2006/copr.htm",
+    "notes": "Public domain everywhere except the UK, where the Crown's letters patent apply; churches in the UK should check before use.",
+    "source": "eBible.org",
+    "format": "usfm",
+    "urls": [
+      "https://ebible.org/Scriptures/eng-kjv2006_usfm.zip",
+      "https://ebible.org/Scriptures/eng-kjv_usfm.zip"
+    ]
+  },
+  "WEB": {
+    "name": "World English Bible",
+    "language": "en",
+    "license": "public-domain",
+    "license_url": "https://ebible.org/engwebp/copr.htm",
+    "notes": "'World English Bible' is a trademark; keep the name only for unmodified text.",
+    "source": "eBible.org",
+    "format": "usfm",
+    "urls": [
+      "https://ebible.org/Scriptures/engwebp_usfm.zip"
+    ]
+  },
+  "ASV": {
+    "name": "American Standard Version (1901)",
+    "language": "en",
+    "license": "public-domain",
+    "license_url": "https://ebible.org/eng-asv/copr.htm",
+    "source": "eBible.org",
+    "format": "usfm",
+    "urls": [
+      "https://ebible.org/Scriptures/eng-asv_usfm.zip"
+    ]
+  },
+  "BSB": {
+    "name": "Berean Standard Bible",
+    "language": "en",
+    "license": "public-domain",
+    "license_url": "https://bereanbible.com/",
+    "notes": "The publisher's bsb.txt header says: \"This text of God's Word has been dedicated to the public domain.\" (checked 2026-12-29)",
+    "source": "Berean Bible / openbible.com",
+    "format": "lines",
+    "urls": [
+      "https://bereanbible.com/bsb.txt",
+      "https://openbible.com/textfiles/bsb.txt",
+      "https://ebible.org/Scriptures/engbsb_usfm.zip"
+    ]
+  },
+  "MSB": {
+    "name": "Majority Standard Bible",
+    "language": "en",
+    "license": "public-domain",
+    "license_url": "https://majoritybible.com/",
+    "notes": "The publisher's msb.txt header says: \"This text of God's Word has been dedicated to the public domain.\" (checked 2026-12-29)",
+    "source": "Majority Standard Bible / openbible.com",
+    "format": "lines",
+    "urls": [
+      "https://majoritybible.com/msb.txt",
+      "https://openbible.com/textfiles/msb.txt"
+    ]
+  }
+}

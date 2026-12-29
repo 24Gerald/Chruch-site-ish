@@ -1,0 +1,16 @@
+{
+  "code": "WEB",
+  "name": "World English Bible",
+  "language": "en",
+  "license": "public-domain",
+  "source": "eBible.org",
+  "redistributable": true,
+  "source_url": "https://ebible.org/Scriptures/engwebp_usfm.zip",
+  "license_url": "https://ebible.org/engwebp/copr.htm",
+  "versification": "english",
+  "attribution": "",
+  "notes": "'World English Bible' is a trademark; keep the name only for unmodified text.",
+  "verse_count": 31103,
+  "sha256": "df02343732148cde6bedee36090d8e4bc11a843c7ead49fc802da4b21abb2a1e",
+  "joined_verses": []
+}
