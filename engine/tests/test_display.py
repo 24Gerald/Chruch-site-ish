@@ -210,7 +210,10 @@ def test_obs_down_never_blocks_the_display(bible):
             r = await client.post("/api/show", json={"ref": "JHN.3.16"})
             assert r.status == 200 and (await ws.receive_json(timeout=2))["type"] == "show"
             assert asyncio.get_running_loop().time() - t0 < 0.3
-            await asyncio.sleep(0.7)
+            for _ in range(40):  # the failed connect is reported in the background (bounded by timeout_s)
+                if auto.errors:
+                    break
+                await asyncio.sleep(0.05)
             assert auto.errors and "can't reach OBS" in auto.errors[0]
             status = await (await client.get("/api/obs")).json()
             assert status["enabled"] and "can't reach" in status["status"]

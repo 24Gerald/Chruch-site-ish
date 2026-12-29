@@ -48,7 +48,11 @@ class ObsClient:
     async def connect(self) -> None:
         self._session = self._session or aiohttp.ClientSession()
         try:
-            self._ws = await self._session.ws_connect(self.url, protocols=("obswebsocket.json",), timeout=aiohttp.ClientWSTimeout(ws_close=self.timeout_s))
+            # Bounded: an unreachable OBS PC on the network can otherwise hang a connect for minutes.
+            self._ws = await asyncio.wait_for(
+                self._session.ws_connect(self.url, protocols=("obswebsocket.json",), timeout=aiohttp.ClientWSTimeout(ws_close=self.timeout_s)),
+                self.timeout_s,
+            )
             hello = await asyncio.wait_for(self._ws.receive_json(), self.timeout_s)
             if hello.get("op") != OP_HELLO:
                 raise ObsError(f"unexpected first message: {hello}")

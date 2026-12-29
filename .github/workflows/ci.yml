@@ -6,6 +6,7 @@ jobs:
   engine:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false  # always see the Windows result too
       matrix:
         os: [ubuntu-latest, windows-latest]
     defaults:

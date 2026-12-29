@@ -94,11 +94,38 @@ class ArraySource:
         yield from f.flush()
 
 
+def _load_wav(path: Path, start_s: float, duration_s: float | None) -> np.ndarray:
+    import wave
+
+    with wave.open(str(path)) as w:
+        sr, ch, width = w.getframerate(), w.getnchannels(), w.getsampwidth()
+        w.setpos(min(w.getnframes(), int(start_s * sr)))
+        n = w.getnframes() - w.tell() if duration_s is None else int(duration_s * sr)
+        raw = w.readframes(n)
+    if width == 2:
+        x = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0
+    elif width == 4:
+        x = np.frombuffer(raw, dtype="<i4").astype(np.float32) / 2147483648.0
+    elif width == 1:
+        x = (np.frombuffer(raw, dtype=np.uint8).astype(np.float32) - 128) / 128.0
+    else:
+        raise ValueError(f"{path}: {8 * width}-bit WAV not supported")
+    if ch > 1:
+        x = x.reshape(-1, ch).mean(axis=1)
+    return resample(x, sr)
+
+
 def load_audio(path: str | Path, start_s: float = 0.0, duration_s: float | None = None) -> np.ndarray:
-    """Decode any file ffmpeg understands to 16 kHz mono float32."""
+    """Decode to 16 kHz mono float32. Plain WAV files need nothing extra; other formats need ffmpeg."""
+    path = Path(path)
+    if path.suffix.lower() == ".wav":
+        try:
+            return _load_wav(path, start_s, duration_s)
+        except Exception:  # unusual WAV (float, compressed): let ffmpeg try
+            pass
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
-        raise RuntimeError("ffmpeg is needed to read audio files")
+        raise RuntimeError(f"ffmpeg is needed to read {path.suffix} files (install: winget install Gyan.FFmpeg)")
     cmd = [ffmpeg, "-nostdin", "-v", "error", "-ss", str(start_s)]
     if duration_s:
         cmd += ["-t", str(duration_s)]
