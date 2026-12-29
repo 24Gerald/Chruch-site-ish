@@ -20,6 +20,7 @@
 **Sermon**
 - [ ] `D` again = listen for verses
 - [ ] Verse appears in the queue → `1` preview → `Enter` live · wrong: `X` dismiss · missed: `/` and type it
+- [ ] **Suggestions** panel: passages the preacher alludes to. Click Preview, then Live if it fits. They never go up by themselves
 - [ ] `→` `←` pages · `Esc` clear · `B` blackout · `U` undo
 
 **After**

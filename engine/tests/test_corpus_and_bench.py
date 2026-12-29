@@ -65,3 +65,15 @@ def test_song_quality_gate():
     assert song["recall"] == 1.0 and song["precision"] == 1.0, rep["misses"] + rep["false_alarms"]
     assert line["recall"] == 1.0, rep["misses"]
     assert line["fp"] <= 2  # only the early moves before an unannounced repeat
+
+
+def test_suggestion_quality_gate():
+    """Scripture suggestions must not get worse on the sample sermons (needs the meaning index)."""
+    from projector.bench.systems import make_suggester
+
+    if make_suggester().vectors is None:
+        pytest.skip("meaning search not available (pip install fastembed; python -m projector.suggest build)")
+    rep = run_benchmark(load_corpus(DEFAULT_CORPUS, kind="sermon"), "all")
+    s, v = rep["by_type"]["suggestion"], rep["by_type"]["verse"]
+    assert s["tp"] >= 10 and s["fp"] == 0 and s["unsafe_auto"] == 0, rep["misses"] + rep["false_alarms"]
+    assert v["recall"] == 1.0 and v["fp"] == 0

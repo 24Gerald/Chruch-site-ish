@@ -71,6 +71,19 @@ def check_models() -> list[str]:
     return have
 
 
+def check_suggestions() -> None:
+    try:
+        from projector.suggest.vectors import VerseVectors
+    except ImportError:
+        return
+    if importlib.util.find_spec("fastembed") is None:
+        _say("warn", "scripture suggestions use word overlap only (fastembed not installed)", 'for meaning search: python -m pip install fastembed, then python -m projector.suggest build')
+    elif VerseVectors.load() is None:
+        _say("warn", "scripture suggestions: meaning index not built yet (word overlap only)", "run once: python -m projector.suggest build   (a few minutes)")
+    else:
+        _say("ok", "scripture suggestions: meaning index ready")
+
+
 def check_gpu() -> bool:
     try:
         import ctranslate2
@@ -200,6 +213,7 @@ def run(args) -> int:
     check_packages()
     check_bibles()
     models = check_models()
+    check_suggestions()
     gpu = check_gpu()
     check_ffmpeg()
     check_port(args.port)

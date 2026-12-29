@@ -75,3 +75,20 @@ class Ref:
         if self.end_verse is not None:
             s += "–" + (f"{self.end_chapter}:" if self.end_chapter else "") + str(self.end_verse)
         return s
+
+
+def overlaps(a: "str | Ref", b: "str | Ref") -> bool:
+    """Do two references share at least one verse? ("LUK.15.17-20" and "LUK.15.18" do.)"""
+    try:
+        ra = Ref.parse(a) if isinstance(a, str) else a
+        rb = Ref.parse(b) if isinstance(b, str) else b
+    except (ValueError, KeyError):
+        return False
+    if ra.book != rb.book:
+        return False
+
+    def span(r: Ref):
+        return (r.chapter, r.verse or 1), (r.end_chapter or r.chapter, r.end_verse or r.verse or 999)
+
+    (s1, e1), (s2, e2) = span(ra), span(rb)
+    return s1 <= e2 and s2 <= e1

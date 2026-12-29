@@ -45,13 +45,14 @@
         $("transcript").innerHTML = "";
         m.transcript.forEach((t) => addFinal(t));
         setPartial(m.partial);
-        renderSettings(); renderQueue(m.queue); renderLive(m.live); renderPreview(m.preview);
+        renderSettings(); renderQueue(m.queue); renderSuggestions(m.suggestions || []); renderLive(m.live); renderPreview(m.preview);
         $("log").innerHTML = ""; m.log.forEach(addLog);
         $("engine").textContent = m.engine;
         renderDisplays(m.displays);
         break;
       case "transcript": if (m.kind === "final") { addFinal(m.text); setPartial(""); } else setPartial(m.text); break;
       case "queue": renderQueue(m.items); break;
+      case "suggestions": renderSuggestions(m.items); break;
       case "live": renderLive(m); break;
       case "preview": renderPreview(m.slide); break;
       case "settings": state.settings = m; renderSettings(); break;
@@ -80,6 +81,7 @@
     $("auto").checked = !!state.settings.auto;
     $("detection").checked = !!state.settings.detection;
     $("follow").checked = !!state.settings.follow;
+    $("suggest").checked = state.settings.suggest !== false;
     if (state.settings.translation) $("translation").value = state.settings.translation;
   }
   function renderDisplays(list) {
@@ -127,6 +129,23 @@
     cmd({ preview: "preview_queue", show: "show_queue", dismiss: "dismiss" }[b.dataset.a], { id });
   });
   $("clear-queue").onclick = () => cmd("clear_queue");
+
+  // ------------------------------------------------------------ suggestions
+  function renderSuggestions(items) {
+    $("suggestions").innerHTML = items.map((x) => `
+      <li data-id="${x.id}" title="heard: ${esc(x.heard)}">
+        <div><div class="ref">${esc(x.display)}${x.reading ? '<span class="badge">being read</span>' : ""}
+          <span class="conf"><i style="width:${Math.round(x.confidence * 100)}%"></i></span></div>
+          <div class="txt">${esc(x.text)}</div></div>
+        <div class="act"><button data-a="preview">Preview</button><button data-a="show">Live</button><button data-a="dismiss" title="dismiss">✕</button></div>
+      </li>`).join("");
+  }
+  $("suggestions").addEventListener("click", (e) => {
+    const b = e.target.closest("button"), li = e.target.closest("li");
+    if (!b || !li) return;
+    cmd({ preview: "preview_suggestion", show: "show_suggestion", dismiss: "dismiss_suggestion" }[b.dataset.a], { id: +li.dataset.id });
+  });
+  $("suggest").onchange = (e) => cmd("settings", { suggest: e.target.checked });
 
   // ------------------------------------------------------------ preview / live
   function renderPreview(slide) {

@@ -34,8 +34,10 @@
   - [ ] Test on real worship recordings (vocal feed); tune thresholds
   - [ ] Melody tie-breaker for songs whose words are hard to hear (later)
 - **Milestone B**: songs in a real service (follow the singing with the operator watching)
-- [ ] **8 Scripture suggestions**
-- **Milestone C**
+- [x] **8 Scripture suggestions**
+  - meaning search (bge-small, offline) over verses and 2-4 verse passages + word overlap; suggestions panel, never auto; see docs/suggestions.md
+  - [ ] Check the threshold on real sermons; optional small-model re-ranking
+- **Milestone C**: suggestions in a real service
 - [ ] **9 Packaging and hardening**: Windows installer, auto-update, crash recovery
 
 Parallel, non-code: license applications for NLT (Tyndale), NKJV (Thomas Nelson), NIV (Biblica), TPT (BroadStreet) or via API.Bible; CCLI SongSelect.

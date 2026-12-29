@@ -1,6 +1,7 @@
 """Score detected events against corpus labels.
 
-A label is matched by a detected event of the same type and reference emitted
+A label is matched by a detected event of the same type and reference (for suggestions:
+an overlapping passage, e.g. LUK.15.18 for LUK.15.17-20) emitted
 between ``early_s`` before and ``window_s`` after the labeled time. Each
 detection can match one label only (earliest first).
 
@@ -21,6 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from projector.bench.corpus import Label
+from projector.bible.refs import overlaps
 from projector.events import DetectedEvent, normalize_ref
 from projector.latency import describe
 
@@ -46,9 +48,14 @@ def match_item(
     for lb in sorted(labels, key=lambda x: x.t):
         hit = None
         for i, ev in enumerate(pool):
-            if used[i] or ev.type != lb.type or normalize_ref(ev.ref) != lb.ref:
+            if used[i] or ev.type != lb.type:
                 continue
-            if lb.t - early_s <= ev.t <= lb.t + window_s:
+            same = overlaps(ev.ref, lb.ref) if lb.type == "suggestion" else normalize_ref(ev.ref) == lb.ref
+            if not same:
+                continue
+            # An allusion is often clear before its sentence ends (the label's time): allow more earliness.
+            early = max(early_s, 8.0) if lb.type == "suggestion" else early_s
+            if lb.t - early <= ev.t <= lb.t + window_s:
                 hit = i
                 break
         if hit is None:

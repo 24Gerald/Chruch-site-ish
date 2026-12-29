@@ -62,6 +62,7 @@ class Settings:
     auto: bool = True  # confident picks go on screen by themselves
     detection: bool = True  # listen for references at all (turn off during worship)
     follow: bool = True  # recognise songs and move song slides with the singing
+    suggest: bool = True  # suggest scripture the sermon alludes to (never shown by itself)
     translation: str = ""  # default translation; "" = the store's default
     ccli_licence: str = ""  # the church's CCLI licence number, shown on CCLI song slides
     song_lines: int = 4  # lines per song slide
@@ -79,6 +80,7 @@ class ConsoleHub:
         self.searcher = Searcher(bible)
         self.settings = Settings(translation=bible.default if bible.translations else "")
         self.queue: deque[QueueItem] = deque(maxlen=queue_size)
+        self.suggestions: deque[dict] = deque(maxlen=6)
         self.transcript: deque[str] = deque(maxlen=300)
         self.partial = ""
         self.log: list[dict] = []
@@ -97,6 +99,7 @@ class ConsoleHub:
             "transcript": list(self.transcript)[-80:],
             "partial": self.partial,
             "queue": [asdict(q) for q in self.queue],
+            "suggestions": list(self.suggestions),
             "live": self._live(),
             "preview": self.display.preview.to_dict() if self.display.preview else None,
             "settings": asdict(self.settings),
@@ -191,6 +194,31 @@ class ConsoleHub:
         await self.send_all({"type": "queue", "items": [asdict(q) for q in self.queue]})
         await self._log("queued", ref=item.ref, title=item.display, confidence=item.confidence, would_auto=item.would_auto or None, qid=item.id)
         return item
+
+    async def add_suggestion(self, ev: DetectedEvent) -> dict | None:
+        """A passage the sermon seems to allude to. Shown in its own panel; never on screen by itself."""
+        code, _ = self.bible.resolve(self.settings.translation or None)
+        try:
+            p = self.bible.get(ev.ref, code)
+        except (ValueError, KeyError):
+            return None
+        if not p.found:
+            return None
+        item = {"id": next(_qids), "ref": ev.ref, "display": ref_title(ev.ref), "confidence": ev.confidence,
+                "reading": bool(ev.meta.get("reading")), "text": p.text[:220], "heard": str(ev.meta.get("heard", ""))[-100:], "at": time.time()}
+        for old in list(self.suggestions):
+            if old["ref"] == ev.ref:
+                self.suggestions.remove(old)
+        self.suggestions.appendleft(item)
+        await self.send_all({"type": "suggestions", "items": list(self.suggestions)})
+        self._log_now("suggested", ref=ev.ref, title=item["display"], confidence=ev.confidence, reading=item["reading"] or None, sid=item["id"])
+        return item
+
+    def _take_suggestion(self, sid: int) -> dict:
+        for s in self.suggestions:
+            if s["id"] == sid:
+                return s
+        raise CommandError("that suggestion is no longer there")
 
     async def set_level(self, db: float, speech: bool) -> None:
         self.level = {"db": round(db, 1), "speech": speech}
@@ -335,6 +363,8 @@ async def _settings(h: ConsoleHub, m: dict):
         h.settings.detection = bool(m["detection"])
     if "follow" in m:
         h.settings.follow = bool(m["follow"])
+    if "suggest" in m:
+        h.settings.suggest = bool(m["suggest"])
     if "ccli_licence" in m:
         h.settings.ccli_licence = str(m["ccli_licence"]).strip()
     if m.get("translation"):
@@ -393,6 +423,33 @@ async def _theme(h: ConsoleHub, m: dict):
         raise CommandError(str(exc)) from None
 
 
+async def _suggestion(h: ConsoleHub, m: dict, live: bool):
+    sg = h._take_suggestion(int(m["id"]))
+    slide = h.slide_for(sg["ref"], m.get("translation"), source="suggestion", confidence=sg["confidence"])
+    if live:
+        h.suggestions.remove(sg)
+        await h.send_all({"type": "suggestions", "items": list(h.suggestions)})
+        await h.display.show(slide)
+    else:
+        await h.display.set_preview(slide)
+    return {"slide": slide.to_dict()}
+
+
+async def _show_suggestion(h: ConsoleHub, m: dict):
+    return await _suggestion(h, m, live=True)
+
+
+async def _preview_suggestion(h: ConsoleHub, m: dict):
+    return await _suggestion(h, m, live=False)
+
+
+async def _dismiss_suggestion(h: ConsoleHub, m: dict):
+    sg = h._take_suggestion(int(m["id"]))
+    h.suggestions.remove(sg)
+    await h.send_all({"type": "suggestions", "items": list(h.suggestions)})
+    h._log_now("suggestion dismissed", ref=sg["ref"], sid=sg["id"])
+
+
 COMMANDS = {
     "show_ref": _show_ref,
     "preview_ref": _preview_ref,
@@ -410,6 +467,9 @@ COMMANDS = {
     "live_in": _live_in,
     "search": _search,
     "show_song": _show_song,
+    "show_suggestion": _show_suggestion,
+    "preview_suggestion": _preview_suggestion,
+    "dismiss_suggestion": _dismiss_suggestion,
     "preview_song": _preview_song,
     "theme": _theme,
 }

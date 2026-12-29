@@ -17,6 +17,8 @@ asr = ["faster-whisper>=1.1", "scipy>=1.11"]
 audio = ["sounddevice>=0.4"]
 # local web server for the display page, control API and OBS control
 server = ["aiohttp>=3.9"]
+# scripture suggestions by meaning (small embedding model via onnxruntime)
+suggest = ["fastembed>=0.4"]
 # optional cloud recognition (Deepgram)
 cloud = ["websockets>=12"]
 

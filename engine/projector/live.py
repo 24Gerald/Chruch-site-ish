@@ -32,7 +32,7 @@ from projector.pipeline import Pipeline
 
 
 class Engine:
-    def __init__(self, console: ConsoleHub, recognizer, loop: asyncio.AbstractEventLoop, detector: ReferenceDetector | None = None, record_dir=None) -> None:
+    def __init__(self, console: ConsoleHub, recognizer, loop: asyncio.AbstractEventLoop, detector: ReferenceDetector | None = None, record_dir=None, suggester=None) -> None:
         self.console = console
         self.hub = console.display
         self.loop = loop
@@ -45,6 +45,11 @@ class Engine:
         self._last_level = 0.0
         self.record_dir = record_dir  # if set: transcript.jsonl + detections.jsonl for the test corpus
         self.songs = SongDetector(list(console.songs.songs.values()), lines_per_slide=console.settings.song_lines)
+        # Suggestions run on their own thread so meaning search never delays speech recognition.
+        from concurrent.futures import ThreadPoolExecutor
+
+        self.suggester = suggester
+        self._suggest_pool = ThreadPoolExecutor(1, thread_name_prefix="suggest")
         self._own_page: int | None = None
         self.hub.listeners.append(self._on_display)
 
@@ -102,6 +107,8 @@ class Engine:
         if self.console.settings.detection:
             events += self.detector.update(text, u.kind, u.emitted_at, end_of_speech=bool(u.meta.get("end_of_speech")), corrected_books=bool(u.meta.get("corrections")))
         t_detect = time.perf_counter_ns()
+        if self.suggester is not None and self.console.settings.suggest and self.console.settings.detection and u.kind == "final":
+            self._suggest_pool.submit(self._run_suggester, u.text, u.emitted_at, bool(u.meta.get("end_of_speech")))
         for ev in events:
             if self.record_dir is not None:
                 self._write("detections.jsonl", {"t": round(u.t1, 3), "ref": ev.ref, "mode": ev.mode, "confidence": ev.confidence, "translation": ev.translation, "replaces": ev.meta.get("replaces"), "heard": text})
@@ -109,10 +116,19 @@ class Engine:
             self._call(self.handle(ev, origin, self._wall0_ns + int(u.emitted_at * 1e9), t_detect, heard=text))
 
     # ------------------------------------------------------------ on the loop
+    def _run_suggester(self, text: str, t: float, end_of_speech: bool) -> None:
+        try:
+            for ev in self.suggester.update(text, "final", t, end_of_speech):
+                self._call(self.console.add_suggestion(ev))
+        except Exception as exc:  # never let suggestions take the engine down
+            self._call(self.console.set_engine_status(f"listening (suggestions paused: {exc.__class__.__name__})"))
+
     # ------------------------------------------------------------ songs
     def _on_display(self, msg: dict) -> None:
         """Keep the song follower in step with what the operator does."""
         kind = msg.get("type")
+        if kind == "show" and self.suggester is not None and msg["slide"].get("kind") == "verse":
+            self.suggester.note_shown(msg["slide"]["ref"], time.perf_counter() - self._wall0_ns / 1e9 if self._wall0_ns else 0.0)
         if kind == "show":
             s = msg["slide"]
             if s.get("kind") == "song" and str(s.get("ref", "")).startswith("song:"):

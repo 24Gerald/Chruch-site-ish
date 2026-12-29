@@ -1,0 +1,155 @@
+{
+  "id": "sermon-synthetic-03",
+  "kind": "sermon",
+  "source": "synthetic: allusions and paraphrases of scripture that are never named, plus announcements that must not trigger anything",
+  "consent": "synthetic",
+  "audio": null,
+  "tags": {
+    "accent": "n/a",
+    "style": "allusions"
+  },
+  "transcript": [
+    {
+      "t0": 0.0,
+      "t1": 5.7,
+      "text": "Good morning church, welcome to all our visitors today, we are so glad you came."
+    },
+    {
+      "t0": 6.3,
+      "t1": 13.5,
+      "text": "Please make sure your phones are on silent, and the parking lot will be closed next Sunday for repairs."
+    },
+    {
+      "t0": 14.1,
+      "t1": 29.3,
+      "text": "I want to talk about coming home. Think of the young man who took his inheritance, wasted it all in a far country, and when he had nothing left he came to his senses and went back to his father."
+    },
+    {
+      "t0": 29.9,
+      "t1": 37.9,
+      "text": "And the father saw him a long way off, ran to him, and threw his arms around him and kissed him."
+    },
+    {
+      "t0": 38.5,
+      "t1": 50.7,
+      "text": "Some of you are tired today. But those who wait on the Lord will renew their strength, they will mount up with wings like eagles, they will run and not grow weary."
+    },
+    {
+      "t0": 51.3,
+      "t1": 61.2,
+      "text": "Do not worry about anything. Instead, pray about everything, tell God what you need and thank him, and his peace will guard your hearts and minds."
+    },
+    {
+      "t0": 61.8,
+      "t1": 74.0,
+      "text": "Remember when Peter got out of the boat and walked on the water toward Jesus, but when he looked at the wind and the waves he was afraid and began to sink."
+    },
+    {
+      "t0": 74.6,
+      "t1": 82.6,
+      "text": "Or young David, who picked five smooth stones from the stream, took his sling, and went out to face the giant."
+    },
+    {
+      "t0": 83.2,
+      "t1": 90.4,
+      "text": "Brothers and sisters, the choir will meet on Thursday at six, and there is jollof rice after the service."
+    },
+    {
+      "t0": 91.0,
+      "t1": 98.6,
+      "text": "We have all sinned and fallen short of the glory of God, every one of us, nobody is left out."
+    },
+    {
+      "t0": 99.2,
+      "t1": 105.3,
+      "text": "Trust in the Lord with all your heart and do not lean on your own understanding."
+    },
+    {
+      "t0": 105.9,
+      "t1": 115.0,
+      "text": "The enemy comes to steal and kill and destroy, but Jesus came so that we may have life, and have it to the full."
+    },
+    {
+      "t0": 115.6,
+      "t1": 122.4,
+      "text": "Love is patient, love is kind, it does not envy, it does not boast, it is not proud."
+    },
+    {
+      "t0": 123.0,
+      "t1": 127.9,
+      "text": "Let us bow our heads for a moment of prayer before we continue."
+    }
+  ],
+  "events": [
+    {
+      "t": 29.3,
+      "type": "suggestion",
+      "ref": "LUK.15.13-20",
+      "expect": "suggest",
+      "note": "prodigal son, paraphrased, never named"
+    },
+    {
+      "t": 37.9,
+      "type": "suggestion",
+      "ref": "LUK.15.20",
+      "expect": "suggest",
+      "note": "the father runs to meet him"
+    },
+    {
+      "t": 50.7,
+      "type": "suggestion",
+      "ref": "ISA.40.31",
+      "expect": "suggest",
+      "note": "close quotation, modern wording"
+    },
+    {
+      "t": 61.2,
+      "type": "suggestion",
+      "ref": "PHP.4.6-7",
+      "expect": "suggest",
+      "note": "paraphrase"
+    },
+    {
+      "t": 74.0,
+      "type": "suggestion",
+      "ref": "MAT.14.29-30",
+      "expect": "suggest",
+      "note": "story, retold"
+    },
+    {
+      "t": 82.6,
+      "type": "suggestion",
+      "ref": "1SA.17.40",
+      "expect": "suggest",
+      "note": "story, retold"
+    },
+    {
+      "t": 98.6,
+      "type": "suggestion",
+      "ref": "ROM.3.23",
+      "expect": "suggest",
+      "note": "near quotation"
+    },
+    {
+      "t": 105.3,
+      "type": "suggestion",
+      "ref": "PRO.3.5",
+      "expect": "suggest",
+      "note": "near quotation"
+    },
+    {
+      "t": 115.0,
+      "type": "suggestion",
+      "ref": "JHN.10.10",
+      "expect": "suggest",
+      "note": "paraphrase"
+    },
+    {
+      "t": 122.4,
+      "type": "suggestion",
+      "ref": "1CO.13.4",
+      "expect": "suggest",
+      "note": "quotation, NIV-like wording (not installed)"
+    }
+  ]
+}

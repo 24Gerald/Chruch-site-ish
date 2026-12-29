@@ -14,9 +14,11 @@ if not exist .venv (
 )
 echo Installing the engine (a few minutes)...
 "%PY%" -m pip install --upgrade pip
-"%PY%" -m pip install -e ".[asr,audio,server,cloud]" scipy || (echo Install failed - see the messages above. & pause & exit /b 1)
+"%PY%" -m pip install -e ".[asr,audio,server,cloud,suggest]" scipy || (echo Install failed - see the messages above. & pause & exit /b 1)
 echo Saving speech models for offline use...
 "%PY%" -m projector.asr download tiny.en base.en small.en
+echo Building the scripture-suggestion index (every verse, by meaning; several minutes)...
+"%PY%" -m projector.suggest build
 echo.
 "%PY%" -m projector doctor
 echo.

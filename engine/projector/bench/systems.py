@@ -114,7 +114,34 @@ class Combined:
             p.reset()
 
     def feed(self, segment: TranscriptSegment) -> list[DetectedEvent]:
-        return [e for p in self.parts for e in p.feed(segment)]
+        out: list[DetectedEvent] = []
+        for p in self.parts:
+            evs = p.feed(segment)
+            for e in evs:  # as in the live engine: a verse called by name is not also suggested
+                if e.type == "verse":
+                    for q in self.parts:
+                        if hasattr(q, "note_shown"):
+                            q.note_shown(e.ref, e.t)
+            out += evs
+        return out
+
+
+def make_suggester(lexical_only: bool = False):
+    """Suggester with the meaning index if it has been built (python -m projector.suggest build),
+    otherwise word overlap only."""
+    from projector.bible.store import BibleStore
+    from projector.suggest.suggester import Suggester
+    from projector.suggest.vectors import Embedder, VerseVectors
+
+    store = BibleStore.load_default()
+    vectors = None if lexical_only else VerseVectors.load()
+    embedder = None
+    if vectors is not None:
+        try:
+            embedder = Embedder(vectors.model)
+        except Exception:
+            vectors = None
+    return Suggester(store, vectors, embedder)
 
 
 SYSTEMS: dict[str, Callable[[], Detector]] = {
@@ -122,5 +149,7 @@ SYSTEMS: dict[str, Callable[[], Detector]] = {
     "naive": NaiveRegexDetector,
     "parser": _parser,  # Phase 3 reference detector
     "songs": _songs,  # Phase 7 song recognition + following
-    "all": lambda: Combined(_parser(), _songs()),
+    "suggest": make_suggester,  # Phase 8 scripture suggestions
+    "suggest-words": lambda: make_suggester(lexical_only=True),
+    "all": lambda: Combined(_parser(), _songs(), make_suggester()),
 }

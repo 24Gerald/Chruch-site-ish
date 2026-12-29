@@ -115,7 +115,11 @@ async def _live(args) -> int:
             (record_dir / "session.json").write_text(json.dumps({"consent": args.consent, "started": datetime.now().isoformat(timespec="seconds"), "device": args.device or args.file, "channel": args.channel, "model": args.model, "engine": args.engine}, indent=2), encoding="utf-8")
             frames = WavRecorder(record_dir / "audio.wav").tee(frames)
             print(f"recording to {record_dir}", flush=True)
-        engine = Engine(console, make_recognizer(args.engine, args.model), asyncio.get_running_loop(), record_dir=record_dir)
+        from projector.bench.systems import make_suggester
+
+        suggester = make_suggester()
+        print(f"scripture suggestions: {'meaning + word overlap' if suggester.vectors is not None else 'word overlap only (build the meaning index: python -m projector.suggest build)'}", flush=True)
+        engine = Engine(console, make_recognizer(args.engine, args.model), asyncio.get_running_loop(), record_dir=record_dir, suggester=suggester)
         engine.start(frames)
         while engine.running:
             await asyncio.sleep(0.5)

@@ -65,7 +65,11 @@ def analyse(entries: list[dict]) -> dict:
             u = usage.setdefault(e["ref"], {"title": e.get("title", ""), "ccli": e.get("ccli") or "", "shown": 0, "dates": set()})
             u["shown"] += 1
             u["dates"].add(e["time"][:10])
+    sugg = {e["sid"] for e in entries if e["action"] == "suggested" and e.get("sid")}
+    sugg_dismissed = {e["sid"] for e in entries if e["action"] == "suggestion dismissed" and e.get("sid")}
+    sugg_taken = sum(1 for e in entries if e["action"] == "show" and e.get("source") == "suggestion")
     return {
+        "suggestions": {"offered": len(sugg), "taken": sugg_taken, "dismissed": len(sugg_dismissed & sugg)},
         "songs": usage,
         "auto": len(autos),
         "auto_corrected": corrected,
@@ -110,6 +114,9 @@ def format_report(r: dict) -> str:
     if r["would_auto"]:
         lines.append(f"  of which the engine was sure: {r['would_auto']}   taken as they were: {r['would_auto_taken']} ({_pct(r['would_auto_taken'], r['would_auto'])})")
     lines.append(f"Put up by hand:                {r['manual']}   (not offered by the engine first: {len(r['missed'])})")
+    sg = r.get("suggestions") or {}
+    if sg.get("offered"):
+        lines.append(f"Scripture suggestions:         {sg['offered']} offered, {sg['taken']} put up, {sg['dismissed']} dismissed")
     if r["auto_corrected"]:
         lines += ["", "Auto picks the operator corrected:"] + [f"  {e['time'][11:]}  {e.get('title', e.get('ref'))}  ({e.get('confidence', '?')})" for e in r["auto_corrected"]]
     if r["missed"]:

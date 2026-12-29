@@ -29,7 +29,8 @@ python -m projector.bench validate                # check the corpus
 python -m projector.bench run --system parser --asr-delay-ms 300
 
 # listen, detect and put verses on screen (docs/display.md)
-python -m pip install -e ".[asr,audio,server]"
+python -m pip install -e ".[asr,audio,server,suggest]"
+python -m projector.suggest build                 # once: meaning index for scripture suggestions
 python -m projector live --file sermon.wav        # console: http://127.0.0.1:8765/console
                                                   # screen:  http://127.0.0.1:8765/display
 python -m projector serve                         # console + screen, no listening (run by hand)
@@ -42,4 +43,4 @@ python -m projector.asr transcribe sermon.wav
 
 ## Status
 
-Phases 0–7 done (foundations, Bible data, audio + speech recognition, verse detection, display + OBS, operator console, song library, song recognition and following). Next: Milestone A, a first real service. **Church trial guide: [docs/church-trial.md](docs/church-trial.md)**, Windows scripts in `scripts/windows/` — see [docs/roadmap.md](docs/roadmap.md).
+Phases 0–8 done (foundations, Bible data, audio + speech recognition, verse detection, display + OBS, operator console, song library, song recognition and following, scripture suggestions). Next: Milestone A, a first real service. **Church trial guide: [docs/church-trial.md](docs/church-trial.md)**, Windows scripts in `scripts/windows/` — see [docs/roadmap.md](docs/roadmap.md).

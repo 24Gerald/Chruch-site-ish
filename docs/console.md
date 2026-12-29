@@ -12,6 +12,7 @@ Open `http://127.0.0.1:8765/console` on the operator's screen. It works with liv
 | **Transcript** | what the engine hears. The grey line is the current guess, which is still changing |
 | **Search** | type a reference in any form (`jn 3 16`, `1 cor 13:4-7`, `ps 23`) or words from a verse (`the lord is my shepherd`) |
 | **Queue** | references the engine heard but wasn't sure enough to show by itself: whole chapters, "verse 31" from context, unclear speech. Each shows its confidence, the reason, and the words it came from |
+| **Suggestions** | passages the sermon alludes to without naming them (docs/suggestions.md), with the verse text: Preview, Live or ✕. Never put on screen by themselves |
 | **Preview** | exactly what the screen will show, with the same fitting and pages, before it goes live |
 | **Live** | what is on the screens now (red frame), with page, clear, blackout, undo and **Show in** (same verses, another translation). Operator-only notes such as "NIV is not installed - showing KJV" appear underneath |
 | **Service log** | every change to the screens: time, who put it up (auto / queue / operator), reference, translation, confidence. Saved to `data/logs/service-YYYY-MM-DD.jsonl`; **export CSV** for records |

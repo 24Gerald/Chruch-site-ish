@@ -24,3 +24,4 @@ data/models/
 data/recordings/
 !data/samples/speech-check.wav
 data/songs-licensed/
+data/embeddings/
