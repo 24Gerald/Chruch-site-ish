@@ -102,9 +102,9 @@ def check_ffmpeg() -> None:
     import shutil
 
     if shutil.which("ffmpeg"):
-        _say("ok", "ffmpeg found (needed only to replay recordings)")
+        _say("ok", "ffmpeg found (needed only to replay mp3 / m4a recordings)")
     else:
-        _say("warn", "ffmpeg not found: live input works, replaying recordings (--file) doesn't", "install: winget install Gyan.FFmpeg")
+        _say("warn", "ffmpeg not found: live input and .wav recordings work; mp3 / m4a recordings need it", "install: winget install Gyan.FFmpeg")
 
 
 def check_port(port: int) -> None:

@@ -69,15 +69,17 @@ def supervise(args: list[str], max_restarts: int = 50, sleep=time.sleep) -> int:
     while True:
         started = time.monotonic()
         log.info("starting engine: %s", " ".join(args))
+        proc = None
         try:
             proc = subprocess.Popen([sys.executable, "-m", "projector", *args])
             code = proc.wait()
         except KeyboardInterrupt:
-            proc.terminate()
-            try:
-                proc.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                proc.kill()
+            if proc is not None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
             log.info("stopped by the operator")
             return 0
         if code in OPERATOR_STOP:
