@@ -100,6 +100,7 @@ Real recordings of your preachers are the most valuable thing for improving reco
 | a book is always misheard (e.g. "Isaiah" as "my life") | note it in the log. It can be added to the spoken-name list (`engine/projector/bible/aliases.py`) |
 | screen shows nothing | is the engine window still open? reload the display page (F5): it reconnects and shows what's live |
 | "port 8765 is in use" | the engine is already running in another window; close it, or set `PORT=8766` |
-| console says "reconnecting…" | the engine window was closed or crashed: start `3 - start service.bat` again (the screens recover by themselves) |
+| console says "reconnecting…" | the engine restarts by itself after a crash (a few seconds) and the screen comes back as it was. If the window was closed: start `3 - start service.bat` again |
+| console says "input lost … retrying" | the audio interface or mixer feed dropped: check the USB cable; listening carries on by itself once it is back |
 
 When something fails, copy the exact text from the black window. It says what went wrong.

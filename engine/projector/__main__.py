@@ -10,6 +10,8 @@ by themselves; the rest wait in the operator console's queue: http://127.0.0.1:8
     python -m projector serve                                    # console + display, no listening
     python -m projector doctor [--mic "X32" --channel 0]         # pre-service health check
     python -m projector report [data/logs/service-....jsonl]     # after-service report
+    python -m projector supervise live --device "X32"            # restart by itself after a crash
+    python -m projector update [--check | --rollback]            # between services only
     add --record --consent "who agreed" to live to keep the audio for the test corpus
 """
 
@@ -56,6 +58,10 @@ def main(argv: list[str] | None = None) -> int:
     rp = sub.add_parser("report", help="after-service report from the service log")
     rp.add_argument("logs", nargs="*")
     rp.add_argument("--ccli-csv", help="also write song usage (title, CCLI number, times shown) to this CSV, for CCLI reporting")
+    up = sub.add_parser("update", help="install the newest version (never during a service)")
+    up.add_argument("--check", action="store_true", help="only say whether there is a newer version")
+    up.add_argument("--rollback", action="store_true", help="go back to the version before the last update")
+    up.add_argument("--port", type=int, default=8765)
     sub.add_parser("supervise", help="run 'live ...' or 'serve ...' and restart it if it crashes", add_help=False)
     sv = sub.add_parser("serve", help="console + display without listening (run slides by hand)")
     sv.add_argument("--host", default="127.0.0.1")
@@ -79,6 +85,10 @@ def main(argv: list[str] | None = None) -> int:
         from projector.report import run
 
         return run(args.logs, args.ccli_csv)
+    if args.cmd == "update":
+        from projector.update import main as update
+
+        return update(check=args.check, roll_back=args.rollback, port=args.port)
     if args.cmd == "live" and args.record and not args.consent.strip():
         ap.error("--record needs --consent: say who agreed to being recorded (recordings are only used to test the engine)")
     from projector.runtime import KeepAwake, setup_logging

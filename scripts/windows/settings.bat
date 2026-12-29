@@ -30,7 +30,9 @@ set PORT=8765
 
 rem ---- no need to change anything below ----
 set ROOT=%~dp0..\..
+rem the installer's own Python if there is one, else the one "1 - setup (once).bat" made
 set PY=%ROOT%\engine\.venv\Scripts\python.exe
+if exist "%ROOT%\python\python.exe" set PY=%ROOT%\python\python.exe
 set ARGS=--model %MODEL% --translation %TRANSLATION% --port %PORT%
 if not "%DEVICE%"=="" set ARGS=%ARGS% --device "%DEVICE%" --host-api %HOSTAPI%
 if not "%CHANNEL%"=="" set ARGS=%ARGS% --channel %CHANNEL%

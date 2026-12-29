@@ -21,7 +21,7 @@
   - see docs/console.md
 - **Milestone A**: Bible MVP in a real service  ← next (guide: docs/church-trial.md, checklist: docs/sunday-checklist.md)
   - [x] Trial kit: Windows scripts (scripts/windows), health check (`projector doctor`), offline models, after-service report, recording with consent + draft corpus items
-  - [ ] Install on the church PC (scripts/windows/1 - setup (once).bat; a proper installer is Phase 9)
+  - [ ] Install on the church PC (installer or scripts/windows; see docs/install-and-update.md)
   - [ ] Mixer feed into the PC; check `python -m projector.asr devices` and the level meter
   - [ ] First services with auto-projection off; operator uses the queue
   - [ ] Record (with consent) and label clips; tune thresholds from the service logs
@@ -38,7 +38,11 @@
   - meaning search (bge-small, offline) over verses and 2-4 verse passages + word overlap; suggestions panel, never auto; see docs/suggestions.md
   - [ ] Check the threshold on real sermons; optional small-model re-ranking
 - **Milestone C**: suggestions in a real service
-- [ ] **9 Packaging and hardening**: Windows installer, auto-update, crash recovery
+- [x] **9 Packaging and hardening**: Windows installer, auto-update, crash recovery
+  - per-user Inno Setup installer with its own Python, models, Bibles and suggestion index; `projector update` (sha256-checked, backup + rollback, never during a service); supervisor, saved screen state, input reconnect, keep-awake, rotating logs, `/api/health`; see docs/install-and-update.md
+  - [ ] Check the first build-windows run, then try the installer on the church PC
+  - [ ] Unplug / replug the real audio interface during a test service
+  - [ ] Code-sign the installer (SmartScreen warns about unsigned installers)
 
 Parallel, non-code: license applications for NLT (Tyndale), NKJV (Thomas Nelson), NIV (Biblica), TPT (BroadStreet) or via API.Bible; CCLI SongSelect.
 

@@ -19,6 +19,8 @@ from pathlib import Path
 
 LOG_DIR = Path(__file__).resolve().parents[2] / "data" / "logs"
 BACKOFF = (1, 2, 5, 10, 30)
+# exit codes that mean "the operator stopped it": normal exit, Ctrl+C (POSIX / Windows)
+OPERATOR_STOP = {0, 130, -2, 0xC000013A, -1073741510}
 log = logging.getLogger("projector")
 
 
@@ -78,8 +80,8 @@ def supervise(args: list[str], max_restarts: int = 50, sleep=time.sleep) -> int:
                 proc.kill()
             log.info("stopped by the operator")
             return 0
-        if code == 0:
-            log.info("engine closed normally")
+        if code in OPERATOR_STOP:
+            log.info("engine closed by the operator (code %s)", code)
             return 0
         if time.monotonic() - started > 300:
             restarts = 0  # it ran fine for a while: start the backoff again

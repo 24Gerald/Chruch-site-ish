@@ -2,6 +2,7 @@
 
 **45 minutes before**
 - [ ] PC on, plugged in, Windows updates not about to restart it
+- [ ] No program update this morning: updates are for weekdays (the update refuses while the console is open anyway)
 - [ ] Mixer aux (pulpit mic) → audio interface → PC, cable in
 - [ ] Double-click **2 - check before service** → speak into the pulpit mic → **READY**, "input level is good"
 

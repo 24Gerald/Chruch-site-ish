@@ -1,0 +1,72 @@
+name: build-windows
+# Builds the Windows installer and the update zip on a real Windows machine, installs it
+# silently, checks the installed copy runs, and uninstalls it.
+# Run by hand (Actions tab > build-windows > Run workflow), or push a tag v<version>
+# (the version in engine/projector/__init__.py) to publish a release that
+# "python -m projector update" will find.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Version
+        id: v
+        shell: bash
+        run: |
+          v=$(python -c "import sys; sys.path.insert(0, 'engine'); import projector; print(projector.__version__)")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/* && "v$v" != "$GITHUB_REF_NAME" ]]; then
+            echo "tag $GITHUB_REF_NAME does not match the engine version $v"; exit 1
+          fi
+      - name: Update zip
+        run: python installer/build.py zip
+      - name: Bundle (Python, dependencies, models, suggestion index, smoke test)
+        run: python installer/build.py windows
+      - name: Installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DAppVersion=${{ steps.v.outputs.version }}" installer\projector.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Install, run, uninstall
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem dist\ChurchProjector-Setup-*.exe | Select-Object -First 1).FullName
+          Start-Process $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+          $app = "$env:LOCALAPPDATA\Programs\Church Projector"
+          $py = "$app\python\python.exe"
+          if (-not (Test-Path $py)) { Write-Error "not installed"; exit 1 }
+          Push-Location "$app\engine"
+          & $py -c "import projector, faster_whisper, fastembed, sounddevice, aiohttp; print('installed', projector.__version__)"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -m projector live --file "$app\data\samples\speech-check.wav" --model tiny.en --port 8798
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Pop-Location
+          Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+          if (Test-Path $py) { Write-Error "uninstall left the program"; exit 1 }
+          Get-ChildItem -Recurse $app -ErrorAction SilentlyContinue | Select-Object -First 20 FullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: church-projector-${{ steps.v.outputs.version }}
+          path: |
+            dist/ChurchProjector-Setup-*.exe
+            dist/projector-*.zip
+            dist/projector-*.zip.sha256
+          retention-days: 14
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/projector-*.zip dist/projector-*.zip.sha256 dist/ChurchProjector-Setup-*.exe --title "$GITHUB_REF_NAME" --generate-notes

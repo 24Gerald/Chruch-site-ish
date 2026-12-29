@@ -18,6 +18,7 @@ Output is a local web page (OBS Browser Source, vMix, ProPresenter web element o
 | `data/` | Bible translation packs and song library (Phases 1 and 6) |
 | `corpus/` | Labeled test recordings and transcripts the benchmark scores against |
 | `docs/` | Architecture, latency budget, corpus format, roadmap |
+| `installer/` | Windows installer (Inno Setup) and release zip build (docs/install-and-update.md) |
 
 ## Quick start
 
@@ -43,4 +44,4 @@ python -m projector.asr transcribe sermon.wav
 
 ## Status
 
-Phases 0–8 done (foundations, Bible data, audio + speech recognition, verse detection, display + OBS, operator console, song library, song recognition and following, scripture suggestions). Next: Milestone A, a first real service. **Church trial guide: [docs/church-trial.md](docs/church-trial.md)**, Windows scripts in `scripts/windows/` — see [docs/roadmap.md](docs/roadmap.md).
+Phases 0–9 done (foundations, Bible data, audio + speech recognition, verse detection, display + OBS, operator console, song library, song recognition and following, scripture suggestions, Windows installer + updates + crash recovery: [docs/install-and-update.md](docs/install-and-update.md)). Next: Milestone A, a first real service. **Church trial guide: [docs/church-trial.md](docs/church-trial.md)**, Windows scripts in `scripts/windows/` — see [docs/roadmap.md](docs/roadmap.md).

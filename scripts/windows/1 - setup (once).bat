@@ -3,6 +3,11 @@ rem Installs the engine into engine\.venv and saves the speech models for offlin
 rem Needs internet once. Requires Python 3.11+ (python.org, tick "Add python.exe to PATH").
 call "%~dp0settings.bat"
 cd /d "%ROOT%\engine"
+if exist "%ROOT%\python\python.exe" (
+  echo This is the installed version: everything is already set up.
+  "%PY%" -m projector doctor
+  pause & exit /b 0
+)
 where python >nul 2>nul || (
   echo Python was not found. Install it from https://www.python.org/downloads/ ^(tick "Add python.exe to PATH"^)
   echo or run:  winget install Python.Python.3.12
